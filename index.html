@@ -6553,22 +6553,82 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       return t < 0.5 ? 4 * t * t * t
         : 1 - Math.pow(-2 * t + 2, 3) / 2;
     }
-    /* 页角沿弧线扫到目标点：中途微微抬起，像真纸 */
-    function animateTo(tx, ty, dur, done) {
+    /* 页角扫到目标点。自动翻页（点目录等）从静止起步，
+       中途微微抬起像真纸；抬升用 sin² 包络，起落速度
+       都为零，第一帧不会把页角猛地抬一下。
+       松手落页带入拖动末速度 vel（px/ms）：用三次
+       Hermite 曲线从松手时的页角位置、当前速度连续
+       落到目标、末速度为零，位置和速度都不跳，也不再
+       额外叠加抬升弧线；时长按速度收紧、初速度封顶，
+       保证不冲过目标再弹回来 */
+    function animateTo(tx, ty, dur, done, vel) {
       var f = flip, sx = f.px, sy = f.py;
       var lift = Math.min(95, f.h * 0.16) * (f.top ? 1 : -1);
-      var id = ++animId, t0 = performance.now();
+      var vx = 0, vy = 0;
+      if (vel) {
+        var dx = tx - sx, dy = ty - sy;
+        var dist = Math.hypot(dx, dy);
+        if (dist < 2) {
+          dur = Math.min(dur, 70);
+        } else {
+          var ux = dx / dist, uy = dy / dist;
+          var along = vel.x * ux + vel.y * uy;
+          var perp = -vel.x * uy + vel.y * ux;
+          along = Math.max(0, Math.min(2.6, along));
+          if (along > 0.02)
+            dur = Math.max(110, Math.min(dur, 2.35 * dist / along));
+          /* 侧向速度只留一点惯性，别把纸甩出大弧 */
+          perp = Math.max(-1, Math.min(1, perp));
+          perp = Math.max(-260 / dur, Math.min(260 / dur, perp));
+          vx = ux * along - uy * perp;
+          vy = uy * along + ux * perp;
+          var maxAlong = 2.35 * dist / dur;
+          if (along > maxAlong) {
+            vx *= maxAlong / along;
+            vy *= maxAlong / along;
+          }
+        }
+      }
+      var id = ++animId, t0 = null;
       function frame(now) {
         if (id !== animId || flip !== f) return;
+        if (t0 === null) t0 = now;   /* 第一帧停在起始位置 */
         var t = Math.min(1, (now - t0) / dur);
-        var e = easeInOut(t);
-        setPoint(sx + (tx - sx) * e,
-          sy + (ty - sy) * e + Math.sin(Math.PI * t) * lift *
-            Math.min(1, Math.abs(tx - sx) / f.w));
+        if (vel) {
+          var t2 = t * t, t3 = t2 * t;
+          var h00 = 2 * t3 - 3 * t2 + 1;
+          var h10 = t3 - 2 * t2 + t;
+          var h01 = -2 * t3 + 3 * t2;
+          setPoint(h00 * sx + h10 * dur * vx + h01 * tx,
+            h00 * sy + h10 * dur * vy + h01 * ty);
+        } else {
+          var e = easeInOut(t);
+          var s = Math.sin(Math.PI * t);
+          setPoint(sx + (tx - sx) * e,
+            sy + (ty - sy) * e + s * s * lift *
+              Math.min(1, Math.abs(tx - sx) / f.w));
+        }
         if (t < 1) requestAnimationFrame(frame);
         else done();
       }
       requestAnimationFrame(frame);
+    }
+    /* 松手时页角的拖动末速度（px/ms）：只看最后约
+       95ms 的页角轨迹；按住停稳再松手，旧轨迹过期，
+       速度自然归零，纸从静止平滑落下 */
+    function releaseVelocity(samples) {
+      if (!samples || samples.length < 2) return { x: 0, y: 0 };
+      var last = samples[samples.length - 1], ref = null;
+      for (var i = samples.length - 2; i >= 0; i--) {
+        if (last.t - samples[i].t > 95) break;
+        ref = samples[i];
+        if (last.t - ref.t >= 45) break;
+      }
+      if (!ref || last.t - ref.t < 12) return { x: 0, y: 0 };
+      return {
+        x: (last.x - ref.x) / (last.t - ref.t),
+        y: (last.y - ref.y) / (last.t - ref.t)
+      };
     }
     /* 单页整页翻转：角度沿左书脊走，往前 0→-180（正面
        内容翻过去、露出空白纸背，底下是下一章），往回
@@ -6764,7 +6824,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         id: e.pointerId, x: e.clientX, y: e.clientY,
         side: e.clientX - rect.left < rect.width / 2 ? "l" : "r",
         top: e.clientY - rect.top < rect.height * 0.38,
-        dragging: false, dead: false, moves: []
+        dragging: false, dead: false, moves: [], cornerMoves: []
       };
       pressInfo = {
         t: performance.now(),
@@ -6800,6 +6860,17 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         setAngle(sg.dir === "fwd" ? -180 * p : -180 + 180 * p);
         return;
       }
+      var p = dragPoint(dx, dy);
+      setPoint(p[0], p[1]);
+      downInfo.cornerMoves.push(
+        { x: flip.px, y: flip.py, t: performance.now() });
+      if (downInfo.cornerMoves.length > 24)
+        downInfo.cornerMoves.shift();
+    });
+    /* 鼠标位移 → 页角位置（叶子本地坐标）：拖动与
+       松手共用同一套映射，松手那一帧页角正好停在
+       鼠标松开的位置，不滞后、不跳位 */
+    function dragPoint(dx, dy) {
       var f = flip;
       var px = f.cx + dx * 1.7;
       px = f.dir === "fwd"
@@ -6812,16 +6883,25 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       /* 折痕角度别太离谱：页角离角越近，纵向偏移越收 */
       var maxDy = Math.abs(px - f.cx) * 0.95 + 70;
       py = Math.max(f.cy - maxDy, Math.min(f.cy + maxDy, py));
-      setPoint(px, py);
-    });
+      return [px, py];
+    }
     function endDrag(e, cancelled) {
       if (!downInfo || e.pointerId !== downInfo.id) return;
       var wasDragging = downInfo.dragging;
       var moves = downInfo.moves;
+      var cornerMoves = downInfo.cornerMoves;
+      var startX = downInfo.x, startY = downInfo.y;
       downInfo = null;
       if (!wasDragging || !flip) return;
       suppressClickUntil = performance.now() + 420;
       var f = flip;
+      /* PC：先把页角对齐到鼠标松开的位置，再从这里
+         带末速度平滑落下/弹回，松手瞬间不跳位 */
+      if (spread && !cancelled) {
+        var p = dragPoint(e.clientX - startX, e.clientY - startY);
+        setPoint(p[0], p[1]);
+        cornerMoves.push({ x: f.px, y: f.py, t: performance.now() });
+      }
       var vel = 0;
       if (moves.length > 1) {
         var first = moves[0], last = moves[moves.length - 1];
@@ -6843,11 +6923,14 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
             260 + 320 * f.progress, cancelFlip);
         return;
       }
+      var relVel = cancelled ? { x: 0, y: 0 }
+        : releaseVelocity(cornerMoves);
       if (complete) {
         animateTo(f.dir === "fwd" ? -f.w : 2 * f.w, f.cy,
-          240 + 440 * (1 - f.progress), finishFlip);
+          240 + 440 * (1 - f.progress), finishFlip, relVel);
       } else {
-        animateTo(f.cx, f.cy, 260 + 320 * f.progress, cancelFlip);
+        animateTo(f.cx, f.cy, 260 + 320 * f.progress, cancelFlip,
+          relVel);
       }
     }
     stageEl.addEventListener("pointerup", function (e) {
