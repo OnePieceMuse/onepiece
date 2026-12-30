@@ -4206,6 +4206,29 @@ button,input,select,textarea{font-size:16px}
 #overview .hw-cast{fill:rgba(56,32,8,.34);filter:blur(7px)}
 #overview .hw-fold-line{stroke:rgba(74,48,16,.38);stroke-width:2}
 #overview .hw-fold-hi{stroke:rgba(255,255,255,.55);stroke-width:2.5}
+
+/* ===== 手机/平板单页：真书整页翻转（昨天的效果）=====
+   整页沿左侧书脊 rotateY 翻过去：正面是内容、背面是
+   纯空白纸，无卷曲折痕、无纸背透印、无阴影明暗，
+   页不缩放不变形。点目录翻页、拖动翻章、‹ 目录返回
+   都走这一套；PC 双页手写卷曲保持不变。 */
+#overview .faces-stage.single .corner-peel{display:none}
+#overview .sg-leaf-wrap{position:absolute;z-index:20;inset:0;
+  pointer-events:none;perspective:1600px}
+#overview .sg-leaf{position:absolute;inset:0;
+  transform-origin:0 50%;transform-style:preserve-3d;
+  -webkit-transform-style:preserve-3d;will-change:transform}
+#overview .sg-face{position:absolute;inset:0;width:100%;height:100%;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#overview .sg-back{transform:rotateY(180deg)}
+/* 纸背：和正面同一张点阵纸、同一纯色底、完全不透明，
+   无文字、无透印；圆角按背面镜像给，翻过去四角对齐 */
+#overview .sg-blank{border:3px solid var(--ink2);
+  border-radius:7px 18px 9px 20px;opacity:1;
+  background:
+    radial-gradient(circle,rgba(32,32,42,.14) 1.1px,transparent 1.25px) 0 0/18px 18px,
+    var(--paper);
+  box-shadow:none}
 </style>
 
 </head>
@@ -6184,16 +6207,17 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
      页角翻下一章、拖左空白页页角翻上一章，‹ 目录把
      左空白页翻过去、回到「空白 | 目录」并退回第一章。
      手机与平板（≤1240px）单页展示：先整页目录，点
-     一家翻到机构页，拖页角翻章，‹ 目录翻回目录页。
-     翻页动画是手写的折页几何（不用 turn.js / jQuery）：
-     拖动页角时按手指位置算折痕线，正面按折痕裁剪、
-     纸背绕折痕镜像翻折，折痕两侧渐变阴影、翻起的纸
-     在底页上落软影。一张纸一面内容一面空白：目录页
-     与机构页正面是内容、背面纯空白，往前翻过去左页
-     露空白背面、右页下一章；往回翻时翻回来的那面
+     一家翻到机构页，拖动翻章，‹ 目录翻回目录页；单页
+     是昨天的真书整页翻转——整页沿左书脊 rotateY 翻
+     过去，正面内容、背面纯空白，无卷曲折痕、无透印。
+     PC 双页翻页动画是手写的折页几何（不用 turn.js /
+     jQuery）：拖动页角时按手指位置算折痕线，正面按
+     折痕裁剪、纸背绕折痕镜像翻折，折痕两侧渐变阴影、
+     翻起的纸在底页上落软影。一张纸一面内容一面空白：
+     目录页与机构页正面是内容、背面纯空白，往前翻过去
+     左页露空白背面、右页下一章；往回翻时翻回来的那面
      恢复内容，随纸一起过来。松手平滑翻过去、没拖够
-     弹回原页，鼠标悬停
-     页角先掀起一角。
+     弹回原页，PC 鼠标悬停页角先掀起一角。
      只有点「进入编年史」按钮才进编年史；拖动翻页后
      紧跟的那次 click 吞掉，免得误触按钮。 */
   (function () {
@@ -6320,6 +6344,16 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         '" aria-hidden="true"></div>';
     }
     function leafHTML(plan) {
+      if (!spread) {
+        /* 单页整页翻转的叶子：正面内容、背面纯空白纸 */
+        var sgBack = plan.backKind
+          ? faceHTML(plan.backKind, plan.backI, "sg-face sg-back")
+          : '<div class="sg-face sg-back sg-blank" aria-hidden="true"></div>';
+        return '<div class="sg-leaf-wrap" aria-hidden="true" inert>' +
+          '<div class="sg-leaf">' +
+          faceHTML(plan.frontKind, plan.frontI, "sg-face sg-front") +
+          sgBack + "</div></div>";
+      }
       return '<div class="hw-leaf-wrap" aria-hidden="true" inert>' +
         '<svg class="hw-curl-svg hw-curl-cast-svg" aria-hidden="true">' +
         '<polygon class="hw-cast" points=""></polygon></svg>' +
@@ -6542,6 +6576,28 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       }
       requestAnimationFrame(frame);
     }
+    /* 单页整页翻转：角度沿左书脊走，往前 0→-180（正面
+       内容翻过去、露出空白纸背，底下是下一章），往回
+       -180→0（空白纸背先露在左边，内容面随纸落回来） */
+    function setAngle(deg) {
+      var f = flip;
+      f.angle = deg;
+      f.leafEl.style.transform = "rotateY(" + deg.toFixed(2) + "deg)";
+      f.progress = Math.max(0, Math.min(1,
+        f.dir === "fwd" ? -deg / 180 : (deg + 180) / 180));
+    }
+    function animateAngle(to, dur, done) {
+      var f = flip, from = f.angle;
+      var id = ++animId, t0 = performance.now();
+      function frame(now) {
+        if (id !== animId || flip !== f) return;
+        var t = Math.min(1, (now - t0) / dur);
+        setAngle(from + (to - from) * easeInOut(t));
+        if (t < 1) requestAnimationFrame(frame);
+        else done();
+      }
+      requestAnimationFrame(frame);
+    }
     function finishFlip() {
       var plan = flip.plan;
       flip = null;
@@ -6570,6 +6626,18 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       flipping = true;
       stageEl.classList.add("flipping");
       render(plan);
+      if (!spread) {
+        flip = {
+          plan: plan, dir: plan.dir, progress: 0,
+          angle: plan.dir === "fwd" ? 0 : -180,
+          w: stageEl.clientWidth,
+          leafEl: bookEl.querySelector(".sg-leaf")
+        };
+        setAngle(flip.angle);
+        if (animate)
+          animateAngle(plan.dir === "fwd" ? -180 : 0, 650, finishFlip);
+        return true;
+      }
       var W = stageEl.clientWidth, H = stageEl.clientHeight;
       var x0 = plan.side === "r" ? W / 2 : 0;
       var w = plan.side === "full" ? W : W / 2;
@@ -6636,9 +6704,8 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       };
       return {
         dir: "back", side: "full", corner: corner, canComplete: true,
-        frontKind: "chapter", frontI: active,
-        backKind: "chapter", backI: j,
-        under: [{ kind: "chapter", i: j, side: "full" }],
+        frontKind: "chapter", frontI: j,
+        under: [{ kind: "chapter", i: active, side: "full" }],
         done: function () { mode = "page"; active = j; }
       };
     }
@@ -6653,9 +6720,8 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       };
       return {
         dir: "back", side: "full", corner: corner, canComplete: true,
-        frontKind: "chapter", frontI: active,
-        backKind: "toc", backI: 0,
-        under: [{ kind: "toc", i: 0, side: "full" }],
+        frontKind: "toc", frontI: 0,
+        under: [{ kind: "chapter", i: active, side: "full" }],
         done: function () { mode = "toc"; active = 0; }
       };
     }
@@ -6737,6 +6803,14 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       }
       downInfo.moves.push({ x: e.clientX, t: performance.now() });
       if (downInfo.moves.length > 6) downInfo.moves.shift();
+      if (!spread) {
+        /* 单页：横拖距离直接换算成整页翻转角度，手指带页走 */
+        var sg = flip;
+        var p = (sg.dir === "fwd" ? -dx : dx) / (sg.w * 0.85);
+        p = Math.max(0, Math.min(1, p));
+        setAngle(sg.dir === "fwd" ? -180 * p : -180 + 180 * p);
+        return;
+      }
       var f = flip;
       var px = f.cx + dx * 1.7;
       px = f.dir === "fwd"
@@ -6769,6 +6843,15 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         (f.progress > 0.32 || (flick && f.progress > 0.06));
       if (reduceMotion.matches) {
         if (complete) finishFlip(); else cancelFlip();
+        return;
+      }
+      if (!spread) {
+        if (complete)
+          animateAngle(f.dir === "fwd" ? -180 : 0,
+            240 + 440 * (1 - f.progress), finishFlip);
+        else
+          animateAngle(f.dir === "fwd" ? 0 : -180,
+            260 + 320 * f.progress, cancelFlip);
         return;
       }
       if (complete) {
