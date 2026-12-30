@@ -3699,22 +3699,59 @@ button,input,select,textarea{font-size:16px}
   #chronicle .ch-code{display:inline}
 }
 
-/* ===== 全部持仓「按最高市值」筛选区：平板/移动整齐网格 =====
-   >1240px 保持原来的标题+胶囊同行自然换行；≤1240px 标题单独
-   一行，五个筛选按钮两列等宽网格、间距均匀，最后一行按钮
-   拉满整行，文字居中，选中态红色不变，字号不低于 16px。 */
+/* ===== 全部持仓「按最高市值」筛选区：平板/移动改下拉框 =====
+   五个胶囊在窄屏排成网格太占地方（Li 2026-12-30：采用弹出
+   下拉框）。>1240px 保持原来的标题+胶囊同行自然换行：下拉
+   按钮隐藏、选项容器 display:contents，胶囊照旧参与 flex
+   排版，PC 一点不动。≤1240px 只留一行：左边「按最高市值」、
+   右边当前选中项（红色小胶囊，如「全部 22」）+ 下拉箭头，
+   整行可点；点开在下方弹出选项列表（全部/四档，带家数），
+   选中项红底白字，点选后收起并筛选。字号不低于 16px。 */
+#chronicle .all-cap-toggle{display:none}
+#chronicle .all-cap-menu{display:contents}
 @media(max-width:1240px){
-  #chronicle .all-cap-filter{display:grid;grid-template-columns:1fr 1fr;
-    gap:8px;align-items:stretch}
-  #chronicle .all-cap-label{grid-column:1/-1;font-size:16px;line-height:1.3}
-  #chronicle .all-cap-chip{width:100%;min-width:0;min-height:44px;
-    display:flex;align-items:center;justify-content:center;
-    text-align:center;font-size:16px;padding:9px 4px}
-  #chronicle .all-cap-chip:last-child{grid-column:1/-1}
+  #chronicle .all-cap-filter{position:relative;z-index:5;display:block}
+  #chronicle .all-cap-label{display:none}
+  #chronicle .all-cap-toggle{display:flex;align-items:center;gap:10px;
+    width:100%;min-height:48px;padding:6px 8px 6px 16px;cursor:pointer;
+    border:2px solid #ffe1a8;border-radius:999px;background:#fff7e0;
+    color:#7a5200;font-family:inherit;font-size:16px;text-align:left;
+    transition:border-color .15s,background .15s}
+  #chronicle .all-cap-toggle-label{font-weight:900;letter-spacing:.04em;
+    color:#8a6100;white-space:nowrap}
+  #chronicle .all-cap-toggle-val{margin-left:auto;white-space:nowrap;
+    background:var(--red);color:#fff;font-weight:700;line-height:1.2;
+    padding:7px 14px;border-radius:999px;
+    box-shadow:0 4px 12px rgba(196,0,15,.28)}
+  #chronicle .all-cap-toggle-val b{font-family:"Fredoka","ZCOOL KuaiLe",sans-serif;
+    font-weight:800;margin-left:5px;color:var(--yellow)}
+  #chronicle .all-cap-chev{flex:0 0 auto;width:32px;height:32px;border-radius:50%;
+    background:#fff;border:2px solid #ffe1a8;color:#8a6100;
+    display:flex;align-items:center;justify-content:center}
+  #chronicle .all-cap-chev svg{transition:transform .18s ease}
+  #chronicle .all-cap-filter.open .all-cap-toggle{border-color:var(--yellow);
+    background:#fff}
+  #chronicle .all-cap-filter.open .all-cap-chev svg{transform:rotate(180deg)}
+  #chronicle .all-cap-toggle:focus-visible{outline:2.5px solid var(--ink);
+    outline-offset:2px}
+  #chronicle .all-cap-menu{display:none;position:absolute;top:calc(100% + 8px);
+    left:0;right:0;z-index:60;flex-direction:column;gap:6px;padding:8px;
+    background:#fff;border:2px solid #ffe1a8;border-radius:20px;
+    box-shadow:0 18px 38px rgba(90,40,0,.20)}
+  #chronicle .all-cap-filter.open .all-cap-menu{display:flex}
+  #chronicle .all-cap-menu .all-cap-chip{width:100%;min-width:0;min-height:46px;
+    display:flex;align-items:center;justify-content:space-between;
+    text-align:left;font-size:16px;padding:10px 16px;border-radius:14px;
+    border-width:1.5px}
+  #chronicle .all-cap-menu .all-cap-chip:hover:not(:disabled):not(.active){
+    transform:none;background:#fff3d6}
 }
 @media(min-width:761px) and (max-width:1240px){
-  #chronicle .all-cap-filter{gap:10px}
-  #chronicle .all-cap-chip{font-size:17px;min-height:46px;padding:10px 8px}
+  #chronicle .all-cap-toggle{min-height:50px;font-size:17px;padding-left:18px}
+  #chronicle .all-cap-menu .all-cap-chip{font-size:17px;min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+  #chronicle .all-cap-toggle,#chronicle .all-cap-chev svg{transition:none}
 }
 </style>
 
@@ -4759,26 +4796,75 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
   function closeAll() {
     if (!S || S.allIdx < 0) return;
     S.allIdx = -1;
+    closeCapMenu();
     destroyAllLenis();
     $("chronAllPanel").classList.remove("open");
     if (S.allReturnFocus) S.allReturnFocus.focus();
   }
-  /* 市值胶囊按本季家数生成（打开面板时建一次）：每档标家数，
+  /* 市值筛选按本季家数生成（打开面板时建一次）：每档标家数，
      本季没有的档置灰点不了；搜索/筛选时只切选中态，不重建，
-     不然刚点下的胶囊会被换掉、焦点丢失 */
+     不然刚点下的按钮会被换掉、焦点丢失。同一组选项两种长相：
+     PC 端（>1240px）标题+胶囊同行（下拉按钮隐藏、选项容器
+     display:contents）；平板/移动（≤1240px）只露一行下拉框
+     （「按最高市值」+ 当前选中项 + 箭头），点开弹出选项列表，
+     点选收起。显隐全靠 CSS，窗口缩放不用重建。 */
   function buildCapChips(q) {
     var wrap = $("chronAllCapFilter");
     if (!wrap) return;
-    var html = '<span class="all-cap-label">按最高市值</span>';
-    CAP_BUCKETS.forEach(function (b) {
-      var n = q.rows.filter(function (r) { return matchCap(r, b.id); }).length;
+    wrap.classList.remove("open");
+    var counts = CAP_BUCKETS.map(function (b) {
+      return q.rows.filter(function (r) { return matchCap(r, b.id); }).length;
+    });
+    var sel = CAP_BUCKETS[0], selN = counts[0];
+    CAP_BUCKETS.forEach(function (b, i) {
+      if (b.id === S.allCap) { sel = b; selN = counts[i]; }
+    });
+    var html = '<span class="all-cap-label">按最高市值</span>' +
+      '<button type="button" class="all-cap-toggle" id="chronAllCapToggle" ' +
+        'aria-haspopup="true" aria-expanded="false" ' +
+        'aria-label="按最高市值筛选，当前' + esc(sel.label) + " " + selN + " " +
+        S.cfg.unit + '，点开选择">' +
+        '<span class="all-cap-toggle-label">按最高市值</span>' +
+        '<span class="all-cap-toggle-val">' + esc(sel.label) +
+          "<b>" + selN + "</b></span>" +
+        '<span class="all-cap-chev" aria-hidden="true">' +
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" ' +
+          'stroke="currentColor" stroke-width="3.2" stroke-linecap="round" ' +
+          'stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span>' +
+      "</button>" +
+      '<div class="all-cap-menu" role="group" aria-label="最高市值范围">';
+    CAP_BUCKETS.forEach(function (b, i) {
+      var n = counts[i];
       html += '<button type="button" class="all-cap-chip" data-cap="' + b.id + '"' +
         ' aria-pressed="' + (S.allCap === b.id ? "true" : "false") + '"' +
         (n === 0 ? " disabled" : "") +
         ' aria-label="最高市值' + esc(b.label) + "，" + n + " " + S.cfg.unit + '">' +
         esc(b.label) + "<b>" + n + "</b></button>";
     });
-    wrap.innerHTML = html;
+    wrap.innerHTML = html + "</div>";
+  }
+  /* 收起市值下拉框（点选、点面板别处、Esc、关面板、窗口
+     缩放跨过断点时都走这里，箭头状态一起复位） */
+  function closeCapMenu() {
+    var wrap = $("chronAllCapFilter");
+    if (!wrap || !wrap.classList.contains("open")) return;
+    wrap.classList.remove("open");
+    var toggle = $("chronAllCapToggle");
+    if (toggle) toggle.setAttribute("aria-expanded", "false");
+  }
+  /* 下拉框那一行显示的当前选中项跟筛选状态同步（点选、
+     清除筛选后都刷；家数直接抄对应选项，不另算一遍） */
+  function syncCapToggle() {
+    var toggle = $("chronAllCapToggle");
+    if (!toggle) return;
+    var chip = chronEl.querySelector(
+      '.all-cap-chip[data-cap="' + S.allCap + '"]');
+    if (!chip) return;
+    var val = toggle.querySelector(".all-cap-toggle-val");
+    if (val) val.innerHTML = chip.innerHTML;
+    toggle.setAttribute("aria-label",
+      "按最高市值筛选，当前" + chip.textContent.replace(/\s+/g, " ") +
+      " " + S.cfg.unit + "，点开选择");
   }
   function resetAllTools() {
     S.allQuery = "";
@@ -4820,6 +4906,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         chip.classList.toggle("active", on);
         chip.setAttribute("aria-pressed", on ? "true" : "false");
       });
+      syncCapToggle();
     }
     var grid = $("chronAllGrid");
     /* 说明元素先抓住：手机端它住在列表里，下面的 innerHTML
@@ -5082,11 +5169,35 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
     var allCapFilter = $("chronAllCapFilter");
     if (allCapFilter) {
       allCapFilter.addEventListener("click", function (e) {
-        var chip = e.target.closest ? e.target.closest("[data-cap]") : null;
+        if (!e.target.closest) return;
+        /* 平板/移动下拉框：点那一行开/关选项列表 */
+        var toggle = e.target.closest(".all-cap-toggle");
+        if (toggle) {
+          var open = allCapFilter.classList.toggle("open");
+          toggle.setAttribute("aria-expanded", open ? "true" : "false");
+          return;
+        }
+        var chip = e.target.closest("[data-cap]");
         if (!chip || chip.disabled) return;
         S.allCap = chip.getAttribute("data-cap");
+        closeCapMenu();
         renderAllGrid();
+        /* 选项收起后焦点别丢：下拉形态下回到那一行
+           （PC 端下拉按钮隐藏，不抢焦点） */
+        if (window.innerWidth <= 1240) {
+          var t = $("chronAllCapToggle");
+          if (t) t.focus();
+        }
       });
+      /* 点面板里筛选区以外的地方，收起下拉框 */
+      var allPanel = $("chronAllPanel");
+      if (allPanel) {
+        allPanel.addEventListener("click", function (e) {
+          if (e.target.closest && !e.target.closest("#chronAllCapFilter")) {
+            closeCapMenu();
+          }
+        });
+      }
     }
     var allGrid = $("chronAllGrid");
     if (allGrid) {
@@ -5304,7 +5415,12 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
           renderAllGrid();
           return;
         }
-        if (S.menuOpen) {
+        var capWrap = $("chronAllCapFilter");
+        if (capWrap && capWrap.classList.contains("open")) {
+          closeCapMenu();
+          var capToggle = $("chronAllCapToggle");
+          if (capToggle && window.innerWidth <= 1240) capToggle.focus();
+        } else if (S.menuOpen) {
           S.menuOpen = false;
           $("chronOverlay").classList.remove("open");
         } else if (S.chIdx >= 0) closeChanges();
@@ -5327,6 +5443,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
 
     window.addEventListener("resize", function () {
       layoutBar(true);
+      closeCapMenu();
       if (S && S.allIdx >= 0) renderAllGrid();
     }, sig);
   }
