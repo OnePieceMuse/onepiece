@@ -6382,10 +6382,51 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         return p[0].toFixed(1) + "px " + p[1].toFixed(1) + "px";
       }).join(",") + ")";
     }
+    /* 页角钳制在真书几何内：纸连着书脊，折痕不能切过
+       书脊边，否则整页就像被撕下来。等价条件：页角 P
+       到书脊上下两角的距离，都不能超过原页角 C 到那
+       两角的距离，即 P 必须落在以书脊两角为圆心的两
+       个圆盘的交集里。任意方向拖、拖出书外，都把 P
+       投影回交集边界，页面始终连着书脊折痕翻动 */
+    function clampCorner(f, px, py) {
+      var sx = f.w - f.cx;              /* 书脊边 x */
+      var ra = Math.hypot(f.cx - sx, f.cy);
+      var rb = Math.hypot(f.cx - sx, f.cy - f.h);
+      var da = Math.hypot(px - sx, py);
+      var db = Math.hypot(px - sx, py - f.h);
+      if (da <= ra && db <= rb) return [px, py];
+      var cand = [];
+      if (da > ra) {
+        var pa = [sx + (px - sx) * ra / da, py * ra / da];
+        if (Math.hypot(pa[0] - sx, pa[1] - f.h) <= rb + 0.01)
+          cand.push(pa);
+      }
+      if (db > rb) {
+        var pb = [sx + (px - sx) * rb / db,
+                  f.h + (py - f.h) * rb / db];
+        if (Math.hypot(pb[0] - sx, pb[1]) <= ra + 0.01)
+          cand.push(pb);
+      }
+      if (!cand.length) {
+        /* 两圆交点就是原页角与翻到底的页角，取离拖点
+           近的那个 */
+        cand.push([f.cx, f.cy], [2 * sx - f.cx, f.cy]);
+      }
+      var best = cand[0], bd = Infinity;
+      cand.forEach(function (p) {
+        var d = (p[0] - px) * (p[0] - px) +
+          (p[1] - py) * (p[1] - py);
+        if (d < bd) { bd = d; best = p; }
+      });
+      return best;
+    }
     /* 把叶子页角摆到 P（叶子本地坐标），更新裁剪、纸背
-       镜像、折痕阴影与落影 */
+       镜像、折痕阴影与落影。P 先钳制，拖动与自动翻页
+       动画都走这里，谁都撕不开这一页 */
     function setPoint(px, py) {
       var f = flip, w = f.w, h = f.h;
+      var p = clampCorner(f, px, py);
+      px = p[0]; py = p[1];
       f.px = px; f.py = py;
       var dx = px - f.cx, dy = py - f.cy;
       var dist = Math.hypot(dx, dy);
