@@ -8,7 +8,7 @@
 <title>机构持仓总览</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
 <style>
 /**
  * Swiper 11.0.5
@@ -2270,6 +2270,134 @@ html.lenis,html.lenis body{height:auto}
 }
 @media(min-width:761px) and (prefers-reduced-motion:reduce){
   #overview .faces a,#overview .faces .face-name{transition:none}
+}
+/* ===== PC 端（>1240）十五家：手帐拼贴风 =====
+   整面墙是一页手帐本：米色点阵纸、左侧装订孔和红边线，
+   每张海报像照片贴在纸上——白边、轻微倾斜错落、
+   左右上角各一条半透明和纸胶带；名字是彩色便签纸
+   （黄 / 粉 / 薄荷 / 天蓝轮换，带横线和一小截胶带），
+   市值是手写的白色小纸条，名次是圆形虚线贴纸，
+   字都换成手写体（拉丁 Caveat、中文马善政）。
+   版面大小、图片、排名、名称、金额、点击不变；
+   ≤1240 的平板拼贴墙和手机书本完全不受影响。 */
+@media(min-width:1241px){
+  #overview .faces{position:relative;gap:20px;
+    padding:34px 30px 38px 54px;
+    border:0;border-radius:6px 18px 8px 20px;
+    background-color:#fff7e0;
+    background-image:
+      radial-gradient(circle at 50% 50%,#e60012 6.5px,rgba(90,50,10,.35) 7.5px,transparent 8.5px),
+      linear-gradient(90deg,transparent 40px,rgba(230,0,18,.32) 40px,rgba(230,0,18,.32) 42px,transparent 42px),
+      radial-gradient(rgba(160,120,60,.3) 1.3px,transparent 1.4px);
+    background-size:26px 46px,100% 100%,22px 22px;
+    background-position:2px 14px,0 0,12px 12px;
+    background-repeat:repeat-y,no-repeat,repeat;
+    box-shadow:0 24px 44px rgba(80,0,5,.5),
+      inset 0 0 0 2px rgba(160,120,60,.28);
+    transform:rotate(-.25deg)}
+  /* 纸角的手写涂鸦 */
+  #overview .faces::before{content:"my journal ✎";
+    position:absolute;top:4px;right:26px;z-index:1;pointer-events:none;
+    font-family:"Caveat","Ma Shan Zheng",cursive;font-weight:700;
+    font-size:23px;color:rgba(150,90,30,.75);transform:rotate(-2deg)}
+  #overview .faces::after{content:"★ ✿ ★";
+    position:absolute;bottom:5px;right:28px;z-index:1;pointer-events:none;
+    font-size:16px;letter-spacing:.3em;color:rgba(196,0,15,.55);
+    transform:rotate(1.5deg)}
+  /* 照片白边 + 纸面投影，倾斜比杂志版再放开一点 */
+  #overview .faces a{border:6px solid #fffdf6;
+    box-shadow:0 12px 24px rgba(101,67,20,.38)}
+  #overview .faces a:nth-child(odd){border-radius:3px 9px 4px 10px}
+  #overview .faces a:nth-child(even){border-radius:9px 3px 10px 4px}
+  #overview .faces a:nth-child(1){border-radius:5px 14px 6px 15px;
+    transform:rotate(-1.3deg)}
+  #overview .faces a:nth-child(2){transform:rotate(1.6deg) translateY(4px)}
+  #overview .faces a:nth-child(3){transform:rotate(-1.2deg) translateY(-3px)}
+  #overview .faces a:nth-child(4){transform:rotate(1.3deg)}
+  #overview .faces a:nth-child(5){transform:rotate(-1.7deg) translateY(5px)}
+  #overview .faces a:nth-child(6){transform:rotate(-2deg) translateY(-5px)}
+  #overview .faces a:nth-child(7){transform:rotate(1.5deg) translateY(6px)}
+  #overview .faces a:nth-child(8){transform:rotate(-1.1deg) translateY(-4px)}
+  #overview .faces a:nth-child(9){transform:rotate(1.9deg) translateY(5px)}
+  #overview .faces a:nth-child(10){transform:rotate(-1.5deg) translateY(-6px)}
+  #overview .faces a:nth-child(11){transform:rotate(1.2deg) translateY(4px)}
+  #overview .faces a:nth-child(12){transform:rotate(-1.4deg) translateY(-4px)}
+  #overview .faces a:nth-child(13){transform:rotate(1.6deg) translateY(5px)}
+  #overview .faces a:nth-child(14){transform:rotate(-1.8deg) translateY(-5px)}
+  #overview .faces a:nth-child(15){transform:rotate(1.4deg) translateY(4px)}
+  #overview .faces a:hover,#overview .faces a:focus-visible{
+    border-color:#fffdf6;
+    box-shadow:0 24px 40px rgba(101,67,20,.5)}
+  /* 左右上角的和纸胶带：半透明斜条，三组配色轮换，
+     底下仍压一层暗角衬便签 */
+  #overview .faces a::after{background:
+    linear-gradient(135deg,transparent 0 24px,rgba(255,168,198,.82) 24px,rgba(255,205,222,.82) 54px,transparent 54px) top left/104px 104px no-repeat,
+    linear-gradient(225deg,transparent 0 20px,rgba(148,220,190,.82) 20px,rgba(196,242,220,.82) 48px,transparent 48px) top right/96px 96px no-repeat,
+    linear-gradient(180deg,transparent 55%,rgba(70,0,5,.55) 100%)}
+  #overview .faces a:nth-child(3n+2)::after{background:
+    linear-gradient(135deg,transparent 0 24px,rgba(150,200,250,.82) 24px,rgba(198,226,255,.82) 54px,transparent 54px) top left/104px 104px no-repeat,
+    linear-gradient(225deg,transparent 0 20px,rgba(255,196,150,.85) 20px,rgba(255,222,190,.85) 48px,transparent 48px) top right/96px 96px no-repeat,
+    linear-gradient(180deg,transparent 55%,rgba(70,0,5,.55) 100%)}
+  #overview .faces a:nth-child(3n)::after{background:
+    linear-gradient(135deg,transparent 0 24px,rgba(255,222,120,.85) 24px,rgba(255,238,175,.85) 54px,transparent 54px) top left/104px 104px no-repeat,
+    linear-gradient(225deg,transparent 0 20px,rgba(205,180,250,.82) 20px,rgba(228,214,255,.82) 48px,transparent 48px) top right/96px 96px no-repeat,
+    linear-gradient(180deg,transparent 55%,rgba(70,0,5,.55) 100%)}
+  #overview .faces a:nth-child(1)::after{background:
+    linear-gradient(135deg,transparent 0 34px,rgba(255,168,198,.82) 34px,rgba(255,205,222,.82) 76px,transparent 76px) top left/150px 150px no-repeat,
+    linear-gradient(225deg,transparent 0 28px,rgba(148,220,190,.82) 28px,rgba(196,242,220,.82) 66px,transparent 66px) top right/132px 132px no-repeat,
+    linear-gradient(180deg,transparent 58%,rgba(70,0,5,.55) 100%)}
+  /* 名次：圆形虚线贴纸，手写数字 */
+  #overview .faces a::before{top:10px;left:10px;
+    width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+    font-family:"Caveat","Ma Shan Zheng",cursive;font-weight:700;
+    font-size:24px;letter-spacing:0;color:#c4000f;
+    -webkit-text-fill-color:#c4000f;-webkit-text-stroke:0;
+    background:#fffdf4;border:2px dashed rgba(196,0,15,.55);
+    border-radius:50%;box-shadow:0 4px 10px rgba(80,0,5,.35);
+    transform:rotate(-8deg)}
+  #overview .faces a:nth-child(even)::before{transform:rotate(7deg)}
+  #overview .faces a:nth-child(1)::before{top:14px;left:16px;
+    width:58px;height:58px;font-size:35px}
+  #overview .faces a:nth-child(n+6)::before{width:36px;height:36px;font-size:21px}
+  /* 名字：彩色便签纸 + 手写字，顶上粘一小截胶带 */
+  #overview .faces .face-name{left:14px;bottom:42px;
+    font-family:"Caveat","Ma Shan Zheng","ZCOOL KuaiLe",cursive;
+    font-weight:700;font-size:21px;letter-spacing:.02em;color:#40260d;
+    background-color:#ffe66d;
+    background-image:repeating-linear-gradient(180deg,transparent 0 21px,rgba(120,80,20,.15) 21px 22px);
+    padding:3px 13px 5px;border-radius:2px 2px 12px 2px;
+    box-shadow:0 7px 14px rgba(80,40,5,.4)}
+  #overview .faces a:nth-child(4n+2) .face-name{background-color:#ffd3e2}
+  #overview .faces a:nth-child(4n+3) .face-name{background-color:#c9f2dd}
+  #overview .faces a:nth-child(4n) .face-name{background-color:#cfe6ff}
+  #overview .faces .face-name::before{content:"";
+    position:absolute;top:-9px;left:50%;width:46px;height:15px;
+    transform:translateX(-50%) rotate(-3deg);pointer-events:none;
+    background:rgba(255,255,255,.55);
+    border-left:2px dashed rgba(120,90,40,.35);
+    border-right:2px dashed rgba(120,90,40,.35)}
+  #overview .faces a:nth-child(even) .face-name::before{
+    transform:translateX(-50%) rotate(4deg)}
+  #overview .faces a:hover .face-name,
+  #overview .faces a:focus-visible .face-name{
+    transform:rotate(-1deg) scale(1.05)}
+  #overview .faces a:nth-child(1) .face-name{left:20px;bottom:56px;
+    font-size:38px;padding:5px 18px 8px}
+  #overview .faces a:nth-child(2) .face-name,
+  #overview .faces a:nth-child(3) .face-name{font-size:26px}
+  #overview .faces a:nth-child(4) .face-name,
+  #overview .faces a:nth-child(5) .face-name{font-size:24px}
+  #overview .faces a:nth-child(n+6) .face-name{left:12px;bottom:40px;font-size:21px}
+  /* 市值：手写白色小纸条 */
+  #overview .faces .face-val{left:16px;bottom:11px;
+    font-family:"Caveat","Ma Shan Zheng","ZCOOL KuaiLe",cursive;
+    font-weight:700;font-size:20px;letter-spacing:.02em;color:#b8000e;
+    background:#fffdf4;padding:1px 9px 3px;border-radius:2px;
+    box-shadow:0 5px 10px rgba(80,40,5,.35);
+    transform:rotate(1.6deg)}
+  #overview .faces a:nth-child(even) .face-val{transform:rotate(-1.4deg)}
+  #overview .faces a:nth-child(1) .face-val{left:22px;bottom:16px;font-size:24px}
+  #overview .faces a:nth-child(n+6) .face-val{left:14px;font-size:20px}
 }
 /* ===== 移动端这本书：漫画手帐风 =====
    点阵手帐纸 + 粗墨线描边 + 硬偏移影，封底是墨色硬板
