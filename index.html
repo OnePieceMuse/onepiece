@@ -3687,6 +3687,17 @@ button,input,select,textarea{font-size:16px}
   #chronicle .arow .nm-main small.nm-code{color:inherit;margin-left:0;
     font-size:inherit;letter-spacing:inherit}
 }
+
+/* ===== 新进/退出名单：PC 保留公司名，平板/移动只显示代码 =====
+   弹出框完整名单（.ch-chip）和季度页预览（.ch-preview）共用：
+   >1240px 显示原来的公司名称、藏代码；≤1240px 藏名称（中文名/
+   英文名都不显示）、只显示股票代码。个别行没有代码时名称不带
+   .ch-nm 类，照常显示，不然标签空白认不出是谁。其他布局不动。 */
+#chronicle .ch-code{display:none}
+@media(max-width:1240px){
+  #chronicle .ch-nm{display:none}
+  #chronicle .ch-code{display:inline}
+}
 </style>
 
 </head>
@@ -4103,10 +4114,21 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
     var prevKeys = {}, curKeys = {};
     prev.rows.forEach(function (r) { prevKeys[keyOf(r)] = 1; });
     cur.rows.forEach(function (r) { curKeys[keyOf(r)] = 1; });
+    function item(r) { return { name: labelOf(r), ticker: r.ticker || "" }; }
     return {
-      inn: cur.rows.filter(function (r) { return !prevKeys[keyOf(r)]; }).map(labelOf),
-      out: prev.rows.filter(function (r) { return !curKeys[keyOf(r)]; }).map(labelOf)
+      inn: cur.rows.filter(function (r) { return !prevKeys[keyOf(r)]; }).map(item),
+      out: prev.rows.filter(function (r) { return !curKeys[keyOf(r)]; }).map(item)
     };
+  }
+  /* 新进/退出每一家同时带名称和代码：PC 端（>1240px）显示原来的
+     公司名称，平板/移动端（≤1240px）只显示股票代码（靠 CSS 切换
+     .ch-nm/.ch-code，见样式表末尾，窗口缩放不用重渲染）；个别行
+     数据里没有代码时只渲染名称且不带 ch-nm 类，三端都显示名称，
+     不然标签会空白认不出是谁 */
+  function changeItemHTML(it) {
+    if (!it.ticker) return esc(it.name);
+    return '<span class="ch-nm">' + esc(it.name) + '</span>' +
+      '<span class="ch-code">' + esc(it.ticker) + "</span>";
   }
   /* 占比带：前五各一段、段宽就是真实占比，尾巴灰段是其余全部，
      一眼看清集中还是分散；逐家细节交给下方前五条形榜，
@@ -4169,7 +4191,8 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       var unit = changeUnit();
       var pn = previewN || 2;
       var preview = list.length
-        ? list.slice(0, pn).join("、") + (list.length > pn ? "…" : "")
+        ? list.slice(0, pn).map(changeItemHTML).join("、") +
+          (list.length > pn ? "…" : "")
         : "本季无" + label;
       return '<button type="button" class="ch-btn ' + kind + '" data-changes="' + i +
         '" data-kind="' + kind + '"' + (list.length ? "" : " disabled") +
@@ -4180,7 +4203,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         '<span class="ch-count"><b>' + list.length + "</b>" + unit + "</span>" +
         (list.length ? '<span class="ch-go" aria-hidden="true">›</span>' : "") +
         "</span>" +
-        '<span class="ch-preview">' + esc(preview) + "</span></button>";
+        '<span class="ch-preview">' + preview + "</span></button>";
     }
     return card(ch.inn, "in", "新进") + card(ch.out, "out", "退出");
   }
@@ -4863,24 +4886,26 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
     S.chIdx = i;
     S.chReturnFocus = btn || null;
     var cfg = S.cfg, unit = changeUnit();
+    /* 点「新进」只看新进、点「退出」只看退出，不再两类一起显示
+       （移动/平板/PC 都这样），标题也只写点开的那一类 */
+    var k = kind === "out" ? "out" : "in";
+    var label = k === "out" ? "退出" : "新进";
+    var list = k === "out" ? ch.out : ch.inn;
+    var lab = cfg.sparx ? label + "前十" : cfg.topN ? label + "前" + cfg.topN : label;
     $("chronChangesPeriod").textContent = S.order[i].period;
-    $("chronChangesTitle").textContent = cfg.sparx ? "新进 / 退出前十" : cfg.topN ? "新进 / 退出前" + cfg.topN : "新进 / 退出";
-    function section(list, k, label) {
-      var lab = cfg.sparx ? label + "前十" : cfg.topN ? label + "前" + cfg.topN : label;
-      return '<section class="ch-sec ' + k + '">' +
-        '<div class="ch-sec-head"><span class="ch-lab">' + lab + "</span>" +
-        '<span class="ch-count"><b>' + list.length + "</b>" + unit + "</span></div>" +
-        (list.length
-          ? '<div class="ch-list">' + list.map(function (n) {
-              return '<span class="ch-chip ' + k + '">' + esc(n) + "</span>";
-            }).join("") + "</div>"
-          : '<p class="ch-empty">本季无' + label + "</p>") +
-        "</section>";
-    }
-    /* 点哪张卡哪一类排最上面，不用先滚过另一类 */
-    var inn = section(ch.inn, "in", "新进"), out = section(ch.out, "out", "退出");
+    $("chronChangesTitle").textContent = lab;
+    $("chronChangesPanel").setAttribute("aria-label", lab + "完整名单");
+    $("chronChangesClose").setAttribute("aria-label", "关闭" + lab + "名单");
     var body = $("chronChangesBody");
-    body.innerHTML = kind === "out" ? out + inn : inn + out;
+    body.innerHTML = '<section class="ch-sec ' + k + '">' +
+      '<div class="ch-sec-head"><span class="ch-lab">' + lab + "</span>" +
+      '<span class="ch-count"><b>' + list.length + "</b>" + unit + "</span></div>" +
+      (list.length
+        ? '<div class="ch-list">' + list.map(function (it) {
+            return '<span class="ch-chip ' + k + '">' + changeItemHTML(it) + "</span>";
+          }).join("") + "</div>"
+        : '<p class="ch-empty">本季无' + label + "</p>") +
+      "</section>";
     body.scrollTop = 0;
     $("chronChangesPanel").classList.add("open");
     $("chronChangesClose").focus();
