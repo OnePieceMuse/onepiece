@@ -3344,24 +3344,16 @@ button,input,select,textarea{font-size:16px}
     bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 }
 
-/* ===== 手机端季度页前五对比图（只限 ≤600px） =====
-   三张大卡改成五行紧凑横向条形对比，一屏看前五家：
+/* ===== 季度页前五对比图（所有端统一） =====
+   五行紧凑横向条形对比，一屏看前五家：
    名次（1–3 奖杯、4–5 数字）+ 代码/公司名 + 最高市值，
    右侧占比%与持仓金额，条形按占比相对第一名对比，
    五家颜色与顶部占比带五段同色对应（黄/粉/青/橙/紫）。
-   标题、页签、占比带同步改「前五」；601px 起（平板/PC）
-   仍是前三大，靠 .v3/.v5 与第 4、5 行的显隐切换。
-   字号不低于 16px，矮屏只收间距与行高。 */
-#chronicle .v5{display:none}
-#chronicle .stack-v5{display:none}
-@media(min-width:601px){
-  #chronicle .m-row-extra{display:none}
-}
+   标题、页签、占比带、统计同步「前五」。
+   下面先收 ≤600px 手机端行高，601px 起平板与 PC 的
+   五行尺寸在文件末尾另成一档。字号不低于 16px，
+   矮屏只收间距与行高。 */
 @media(max-width:600px){
-  #chronicle .v3{display:none}
-  #chronicle .v5{display:inline}
-  #chronicle .stack-v3{display:none}
-  #chronicle .stack-v5{display:block}
   #chronicle .m-top5{gap:8px}
   #chronicle .m-row{grid-template-columns:36px minmax(0,1fr) auto;
     column-gap:9px;row-gap:5px;min-height:0;
@@ -3415,6 +3407,173 @@ button,input,select,textarea{font-size:16px}
   #chronicle .m-row{grid-template-columns:32px minmax(0,1fr) auto;
     column-gap:7px;padding-right:10px}
   #chronicle .m-rank{width:30px;height:30px}
+}
+
+/* ===== 平板/PC 季度页前五对比图（601px 起，与移动端一致） =====
+   601–760 小平板走移动舞台：五行均分纸面，行高、奖杯与
+   间距按五家收一档（此前三家时行高撑得很空），矮屏再收
+   红区与页签，五行永远一屏露全。
+   761px 起大平板/PC 走桌面卡：三张大卡改五行漫画格条形
+   对比——墨线描边、硬投影、左侧同色胶带边、代码与最高
+   市值荧光笔划、斜纹蜡笔条，与移动端同一套手帐风；
+   1–3 奖杯、4–5 数字格，条长按占比相对第一名，五色与
+   顶部占比带五段对应。五行占高与原来三行大卡相近，封面、
+   标题、统计、新进/退出与按钮各收一点间距，整卡仍一屏
+   装下；标题同步做成黄色贴纸。字号不低于 16px。 */
+@media(min-width:601px) and (max-width:760px){
+  #chronicle .m-top5{gap:10px}
+  #chronicle .m-row{grid-template-columns:42px minmax(0,1fr) auto;
+    column-gap:10px;row-gap:6px;min-height:0;
+    padding:9px 16px 9px 12px}
+  #chronicle .m-rank{width:40px;height:40px;font-size:17px}
+  #chronicle .m-stage .m-name{font-size:18px;line-height:1.15}
+  #chronicle .m-peak{min-height:20px}
+  #chronicle .m-fig b{font-size:19px;line-height:1.15}
+  #chronicle .m-fig span{font-size:16px;line-height:1.15}
+  #chronicle .m-bar{height:6px}
+}
+@media(min-width:601px) and (max-width:760px) and (max-height:860px){
+  #chronicle .m-top5{gap:8px}
+  #chronicle .m-row{row-gap:4px;padding-top:7px;padding-bottom:7px}
+  #chronicle .m-rank{width:36px;height:36px}
+}
+@media(min-width:601px) and (max-width:760px) and (max-height:720px){
+  #chronicle .m-red{padding-top:36px}
+  #chronicle .m-side{margin-top:8px}
+  #chronicle .m-kicker{font-size:26px}
+  #chronicle .stackbox{margin-top:8px}
+  #chronicle .m-ctarow{margin-top:8px}
+  #chronicle .m-cta{height:40px}
+  #chronicle .m-stripes{padding-top:10px;padding-bottom:44px}
+  #chronicle .m-tabs{margin-bottom:8px}
+  #chronicle .m-tab{height:46px}
+  #chronicle .m-top5{gap:6px}
+  #chronicle .m-row{row-gap:3px;padding-top:5px;padding-bottom:5px}
+  #chronicle .m-rank{width:32px;height:32px}
+}
+@media(min-width:601px) and (max-width:760px) and (max-height:660px){
+  #chronicle .m-red{padding-top:30px}
+  #chronicle .m-side{margin-top:6px}
+  #chronicle .m-kicker{font-size:24px}
+  #chronicle .stackbox{margin-top:6px}
+  #chronicle .stack{height:12px}
+  #chronicle .m-ctarow{margin-top:6px}
+  #chronicle .m-cta{height:36px}
+  #chronicle .m-stripes{padding-top:8px;padding-bottom:40px}
+  #chronicle .m-tabs{margin-bottom:6px}
+  #chronicle .m-tab{height:42px}
+  #chronicle .m-top5{gap:6px}
+  #chronicle .m-row{row-gap:2px;padding-top:4px;padding-bottom:4px}
+  #chronicle .m-stage .m-name{font-size:17px}
+  #chronicle .m-peak{min-height:18px}
+  #chronicle .m-bar{height:5px}
+}
+@media(min-width:761px){
+  #chronicle .cover{height:calc(var(--u)*17.4)}
+  #chronicle .stackbox{margin-top:calc(var(--u)*1.2)}
+  #chronicle .stack{height:calc(var(--u)*2.6)}
+  #chronicle .card .body{padding:calc(var(--u)*2.2) calc(var(--u)*4.2) calc(var(--u)*2.2)}
+  #chronicle .top5-title{width:fit-content;max-width:100%;
+    background:var(--yellow);color:#20202a;
+    font-size:max(16px,calc(var(--u)*4.9));
+    padding:2px 14px 3px;border:2.5px solid #20202a;
+    border-radius:14px 5px 14px 5px;box-shadow:3px 3px 0 #20202a;
+    transform:rotate(-1deg);transform-origin:left center;
+    margin-top:calc(var(--u)*1.2)}
+  #chronicle .stats{margin-top:calc(var(--u)*1.4)}
+  #chronicle .stats div{height:calc(var(--u)*7.6)}
+  #chronicle .top5{margin-top:calc(var(--u)*1.4);gap:clamp(5px,calc(var(--u)*.9),7px)}
+  #chronicle .hrow{position:relative;
+    grid-template-columns:calc(var(--u)*5.6) minmax(0,1fr) auto;
+    gap:calc(var(--u)*1.6);height:clamp(42px,calc(var(--u)*7.2),48px);
+    margin:0;padding:0 calc(var(--u)*1.5) 0 calc(var(--u)*1.3);
+    background:#fffef8;border:2.5px solid #20202a;
+    border-radius:14px 6px 14px 6px;
+    box-shadow:3px 3px 0 rgba(32,32,42,.9)}
+  #chronicle .hrow::before{content:"";position:absolute;left:0;top:16%;
+    width:7px;height:68%;pointer-events:none;opacity:.85;
+    background:repeating-linear-gradient(45deg,var(--c) 0 6px,rgba(255,255,255,.6) 6px 12px);
+    border-right:1.5px dashed rgba(32,32,42,.45)}
+  #chronicle .hrow .rank{position:relative;z-index:1;
+    width:calc(var(--u)*5.5);height:calc(var(--u)*5.5);
+    min-width:32px;min-height:32px;background:#fff;color:#20202a;
+    border:2px solid #20202a;border-radius:10px 4px 10px 4px;
+    box-shadow:2px 2px 0 #20202a;transform:rotate(-4deg);
+    font-size:max(16px,calc(var(--u)*2.7))}
+  #chronicle .hrow .rank.has-trophy{background:transparent;border:0;
+    box-shadow:none;transform:none}
+  #chronicle .hrow .name{font-size:max(16px,calc(var(--u)*2.65));line-height:1.15}
+  #chronicle .hrow .name-txt{padding:0 3px;
+    background:linear-gradient(transparent 62%,rgba(255,207,0,.65) 62% 96%,transparent 96%)}
+  #chronicle .hrow .peak{background:linear-gradient(transparent 55%,rgba(255,207,0,.55) 55% 96%,transparent 96%);
+    color:#7a5200;padding:0 3px;border-radius:0;transform:rotate(-.6deg)}
+  #chronicle .hrow .bar{height:max(6px,calc(var(--u)*1.1));
+    margin-top:calc(var(--u)*.7);border:1.5px solid #20202a;
+    background:repeating-linear-gradient(45deg,#efe9d8 0 5px,#faf5e6 5px 10px)}
+  #chronicle .hrow .bar i{background-color:var(--c);
+    background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.38) 0 5px,transparent 5px 10px);
+    border-right:1.5px solid #20202a}
+  #chronicle .hrow .fig b{font-size:max(16px,calc(var(--u)*2.65));line-height:1.08;
+    text-shadow:1.5px 1.5px 0 rgba(255,207,0,.9)}
+  #chronicle .hrow .fig span{font-size:max(16px,calc(var(--u)*1.95));line-height:1.12}
+  #chronicle .changes{margin-top:calc(var(--u)*1.2);height:max(calc(var(--u)*10.4),90px)}
+  #chronicle .expand-btn{margin-top:calc(var(--u)*1.2);height:max(36px,calc(var(--u)*5.6))}
+}
+/* 大平板/PC 矮屏：五行与各区块一起收，字号不动，整卡一屏装下 */
+@media(min-width:761px) and (max-height:700px){
+  #chronicle .cover{height:78px}
+  #chronicle .card .body{padding-top:8px;padding-bottom:8px}
+  #chronicle .top5-title{font-size:24px;margin-top:6px}
+  #chronicle .stats{margin-top:6px}
+  #chronicle .stats div{height:42px}
+  #chronicle .top5{margin-top:6px;gap:4px}
+  #chronicle .hrow{height:40px}
+  #chronicle .hrow .rank{min-width:30px;min-height:30px}
+  #chronicle .changes{margin-top:6px;height:72px}
+  #chronicle .ch-preview{display:block;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;-webkit-line-clamp:1;line-clamp:1}
+  #chronicle .expand-btn{margin-top:6px;height:34px}
+}
+
+/* ===== 手机端弹出框全屏遮盖（只限 ≤600px） =====
+   全部持仓/新进退出面板原来在舞台（.stream，高度已扣季度条）
+   内 absolute 定位，底部又减一次 --bar-h，等于双重扣除，
+   面板下沿停在屏幕约四分之三处，下方露出第 5 名卡片与
+   季度胶囊条；层级 45/46 也低于季度条 70。
+   改为 fixed inset:0 四边锚定视口（含安全区内边距），
+   不透明底、层级抬到季度条与总览拉手之上，列表在框内
+   滚动，关闭按钮在框内右上可见可点。季度选择层同样
+   全屏不透明。平板与 PC 不动。 */
+@media(max-width:600px){
+  #chronicle .all-panel,#chronicle .ch-panel{
+    position:fixed;inset:0;width:auto;height:auto;z-index:90;
+    background:#fff;
+    padding-top:calc(14px + env(safe-area-inset-top,0px));
+    padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  #chronicle .all-grid{flex:1 1 auto;min-height:0;overflow-y:auto;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #chronicle .ch-panel-body{flex:1 1 auto;min-height:0;overflow-y:auto;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #chronicle .all-panel .all-close,#chronicle .ch-panel .all-close{
+    position:relative;z-index:2;flex:0 0 auto}
+  #chronicle .overlay{position:fixed;inset:0;z-index:91;
+    background:#a0000a;
+    padding-top:calc(64px + env(safe-area-inset-top,0px));
+    padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+  #chronicle .overlay .close{top:calc(16px + env(safe-area-inset-top,0px))}
+  /* 面板在 .timeline 的层叠上下文里，z-index 再高也压不过
+     外面的季度条：弹出框打开时把季度条、回封面、总览拉手
+     一并藏起，框面才真正全屏遮盖，关闭后自动恢复 */
+  #chronicle:has(.all-panel.open) .yearbar,
+  #chronicle:has(.ch-panel.open) .yearbar,
+  #chronicle:has(.overlay.open) .yearbar,
+  #chronicle:has(.all-panel.open) .totop,
+  #chronicle:has(.ch-panel.open) .totop,
+  #chronicle:has(.overlay.open) .totop,
+  #chronicle:has(.all-panel.open) .back-btn,
+  #chronicle:has(.ch-panel.open) .back-btn,
+  #chronicle:has(.overlay.open) .back-btn{
+    visibility:hidden;pointer-events:none}
 }
 </style>
 
@@ -3858,7 +4017,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       ? '<span class="cap-other">' + otherLabel + " " + other.toFixed(1) + "%" +
         (rest > 0 ? " · " + rest + " " + cfg.unit : "") + "</span>"
       : "";
-    var capLabel = label || cfg.stackLabel || "前三占";
+    var capLabel = label || cfg.stackLabel || "前五占";
     var aria = q.period + " 持仓占比带：" + capLabel + " " + topWeight.toFixed(1) + "%" +
       (other > 0.05 ? "，" + otherLabel + " " + other.toFixed(1) + "%" : "");
     return '<div class="stackbox' + (cls ? " " + cls : "") +
@@ -3929,10 +4088,8 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
   }
   function slideHTML(q, i) {
     var cfg = S.cfg;
-    var top3 = q.rows.slice(0, 3);
-    var top3Weight = top3.reduce(function (s, r) { return s + r.weight; }, 0);
-    /* 手机端（≤600px）季度页改前五对比图；PC 与平板（601px 起）
-       保持前三大不变，所以两套数据都算好，靠 CSS 按宽度切换 */
+    /* 所有端统一前五对比图：手机、平板、PC 季度页都展示前五家，
+       标题、页签、顶部占比带与统计同步按前五算 */
     var top5 = q.rows.slice(0, 5);
     var top5Weight = top5.reduce(function (s, r) { return s + r.weight; }, 0);
     var leader = q.rows[0];
@@ -3941,8 +4098,8 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
     var ch = changesFor(i);
     var totalLabel = cfg.totalLabel || (cfg.sparx ? "基金规模" : "组合总值");
     var stat2 = q.holdingCount ? q.holdingCount.toLocaleString("en-US") + " " + cfg.unit : q.rows.length + " " + cfg.unit;
-    var top3Label = cfg.top5Label || (cfg.unit === "个" ? "前三大仓位" : "前三大持仓");
-    var top5Label = top3Label.replace("三", "五");
+    var top5Label = (cfg.top5Label ||
+      (cfg.unit === "个" ? "前三大仓位" : "前三大持仓")).replace("三", "五");
 
     function rowAttrs(r, j) {
       return ' style="--c:' + PIE_COLORS[j] + ";--d:" + j * 35 + 'ms"';
@@ -3958,7 +4115,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       }
       return '<span class="' + cls + '">' + (j + 1) + "</span>";
     }
-    var hrows = top3.map(function (r, j) {
+    var hrows = top5.map(function (r, j) {
       return '<div class="hrow"' + rowAttrs(r, j) + ">" + rankHTML(j, "rank") +
         '<div><div class="name">' + rowNameHTML(r, "name-txt") + "</div>" +
         '<div class="bar"><i style="width:' + (leader ? (r.weight / leader.weight) * 100 : 0) +
@@ -3967,11 +4124,11 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         "</span></div></div>";
     }).join("");
 
-    /* 手机端一行固定两排：第一排代码+公司名，第二排最高市值徽章
+    /* 移动舞台一行固定两排：第一排代码+公司名，第二排最高市值徽章
        独占一行（没有徽章也留同高空位，五家行高一致），
        权重条贴卡片底边，不再跟徽章抢同一行互相挤压 */
     var mrows = top5.map(function (r, j) {
-      return '<li class="m-row' + (j >= 3 ? " m-row-extra" : "") + '"' +
+      return '<li class="m-row"' +
         rowAttrs(r, j) + ">" + rankHTML(j, "m-rank") +
         '<div class="m-main"><div class="m-name">' + rowNameHTML(r, "m-nm-txt", false) +
         '</div><div class="m-peak">' + peakPill(r) + "</div></div>" +
@@ -3981,7 +4138,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         (leader ? (r.weight / leader.weight) * 100 : 0) + '%"></i></div></li>';
     }).join("");
 
-    /* 手机端分段页签：前五大与新进/退出一次只看一块，不再全挤一屏。
+    /* 分段页签（手机/小平板）：前五大与新进/退出一次只看一块，不再全挤一屏。
        页签上先报新进/退出家数（家数上百时只写名称，免得挤出页签），
        第一季没有上季可比就不报数，点开是「无上季对比」一整块。 */
     var mTabCounts = ch && ch.inn.length < 100 && ch.out.length < 100
@@ -3990,8 +4147,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       : "<span>· 退出</span>";
     var mTabs = '<div class="m-tabs" role="tablist" aria-label="本季内容切换">' +
       '<button type="button" class="m-tab is-on" data-mtab="top" role="tab" aria-selected="true">' +
-        '<span class="v3">' + esc(top3Label) + '</span><span class="v5">' +
-        esc(top5Label) + "</span></button>" +
+        esc(top5Label) + "</button>" +
       '<button type="button" class="m-tab" data-mtab="chg" role="tab" aria-selected="false" aria-label="本季新进与退出' +
         (ch ? "，新进 " + ch.inn.length + " " + changeUnit() + "，退出 " + ch.out.length + " " + changeUnit() : "") +
         '"><span>新进</span>' + mTabCounts + "</button></div>";
@@ -4001,16 +4157,16 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       '<div class="card">' +
         '<div class="cover" style="--a:' + grad[0] + ";--b:" + grad[1] + '">' +
           '<div class="cover-head"><span>' + totalLabel + "</span><b>" + fmtYi(q.totalYi) + "</b></div>" +
-          stackHTML(q, top3, top3Weight) +
+          stackHTML(q, top5, top5Weight, "", "前五占") +
         "</div>" +
         '<div class="body">' +
           '<div class="date-row"><span class="date">' + esc(q.period) + '</span>' +
           '<span class="filed">' + esc(q.filed) + "</span></div>" +
-          '<h2 class="top5-title">' + top3Label + " · TOP 3</h2>" +
+          '<h2 class="top5-title">' + top5Label + " · TOP 5</h2>" +
           '<div class="stats">' +
             "<div><b>" + fmtYi(q.totalYi) + "</b><span>" + totalLabel + "</span></div>" +
             "<div><b>" + stat2 + "</b><span>" + cfg.statLabel + "</span></div>" +
-            "<div><b>" + top3Weight.toFixed(1) + "%</b><span>" + (cfg.top5StatLabel || "前三占比") + "</span></div>" +
+            "<div><b>" + top5Weight.toFixed(1) + "%</b><span>" + (cfg.top5StatLabel || "前五占比") + "</span></div>" +
           "</div>" +
           '<div class="top5">' + hrows + "</div>" +
           '<div class="changes">' + changesSummaryHTML(ch, i) + "</div>" +
@@ -4022,11 +4178,9 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         '<section class="m-red pattern">' +
           '<div class="m-date"><b>' + mmOf(q) + "</b><span>" + esc(q.filed) + "</span>" +
           '<span class="m-count">' + (i + 1) + " / " + S.order.length + "</span></div>" +
-          '<div class="m-side"><h2 class="m-kicker"><span class="v3">' +
-            top3Label + ' · TOP 3</span><span class="v5">' + top5Label +
-            " · TOP 5</span></h2></div>" +
-          stackHTML(q, top3, top3Weight, "stack-v3", "前三占") +
-          stackHTML(q, top5, top5Weight, "stack-v5", "前五占") +
+          '<div class="m-side"><h2 class="m-kicker">' + top5Label +
+            " · TOP 5</h2></div>" +
+          stackHTML(q, top5, top5Weight, "", "前五占") +
           '<div class="m-ctarow"><div class="m-total"><span>' + totalLabel + "</span><b>" +
             fmtYi(q.totalYi) + "</b></div>" +
             '<button type="button" class="expand-btn m-cta" data-expand="' + i + '">' +
