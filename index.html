@@ -3676,6 +3676,17 @@ button,input,select,textarea{font-size:16px}
   #chronicle .vplots{min-height:56px}
   #chronicle .vchart{padding-top:8px;padding-bottom:7px}
 }
+
+/* ===== 全部持仓列表：PC 保留公司名+代码，平板/移动只显示代码 =====
+   >1240px 保持原来的「公司名称 + 灰色股票代码」；≤1240px 隐藏
+   公司名称（中文名/英文名都不显示），代码升为行首主字（与上一版
+   只显示代码时的粗黑字一致）。个别行没有代码时名称不带 nm-name
+   类，照常显示，不然整行只剩数字认不出是谁。其他布局不动。 */
+@media(max-width:1240px){
+  #chronicle .arow .nm-name{display:none}
+  #chronicle .arow .nm-main small.nm-code{color:inherit;margin-left:0;
+    font-size:inherit;letter-spacing:inherit}
+}
 </style>
 
 </head>
@@ -4792,12 +4803,17 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
     } else {
       grid.innerHTML = rows.map(function (x) {
         var r = x.r;
-        /* 全部持仓每行只显示股票代码（中文名/英文名都不显示，
-           搜索仍按名称/代码匹配，见 matchSearch）；个别行数据里
-           没有代码时回退显示名称，不然整行只剩数字认不出是谁 */
+        /* 全部持仓每行：PC 端（>1240px）保留原来的公司名称+股票
+           代码；平板/移动端（≤1240px）只显示股票代码、不显示中文名
+           英文名（靠 CSS 隐藏 .nm-name、代码升为主字，见样式表末尾，
+           窗口缩放不用重渲染）。搜索仍按名称/代码匹配（见
+           matchSearch）；个别行数据里没有代码时名称不带 nm-name 类，
+           三端都显示名称，不然整行只剩数字认不出是谁 */
         return '<div class="arow"><span class="rk">' + x.rank + '</span>' +
-          '<span class="nm"><span class="nm-main"><span class="nm-txt">' +
-          esc(r.ticker || r.name) + "</span>" + kindChip(r) + "</span>" +
+          '<span class="nm"><span class="nm-main"><span class="nm-txt' +
+          (r.ticker ? " nm-name" : "") + '">' + esc(r.name) + "</span>" +
+          (r.ticker ? '<small class="nm-code">' + esc(r.ticker) + "</small>" : "") +
+          kindChip(r) + "</span>" +
           (r.peakCapYi != null
             ? '<span class="pk">最高市值约 <b>' + fmtPeak(r.peakCapYi) + "</b></span>"
             : "") +
