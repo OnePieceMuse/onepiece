@@ -4002,7 +4002,7 @@ button,input,select,textarea{font-size:16px}
 }
 /* ===== 双页摊开的真书（手写卷曲翻页）=====
    Li 2026-12-30：书本改成左右双页摊开的样子（参考
-   真书摊开的样子）：中间无书脊影、两侧页边
+   真书摊开的样子）：中间有书缝凹陷影、两侧页边
    厚度，左页恒是无文字空白页，右页先目录、翻进
    内容后是当前机构，翻页时右页卷曲
    翻到左边。只有 PC（>1240px）双页摊开，手机与
@@ -4141,9 +4141,9 @@ button,input,select,textarea{font-size:16px}
 #overview .faces-stage .hw-r{left:50%}
 #overview .faces-stage.single .hw-page{width:100%;left:0}
 #overview .faces-stage.spread.hw-show-blank .book-blank{display:block}
-/* PC 双页不要任何阴影特效（Li 2026-12-30）：没有书脊影，
-   左右页在中缝直接相接，纸面纯色完全不透明；
-   翻页时也没有折痕阴影和落影，只剩纸本身在翻 */
+/* PC 双页翻页不要阴影特效（Li 2026-12-30）：纸面纯色
+   完全不透明，翻页时没有折痕阴影和落影，只剩纸本身
+   在翻；静止时中间的书缝影见文件末尾书缝层 */
 #overview .hw-blank-face{align-items:center;justify-content:center}
 /* 静止空白页与左空白页翻动时的正面：和左空白页
    同一张点阵纸、同一纯色底、完全不透明，无文字、
@@ -4214,11 +4214,16 @@ button,input,select,textarea{font-size:16px}
     radial-gradient(circle,rgba(32,32,42,.14) 1.1px,transparent 1.25px) 0 0/18px 18px,
     var(--paper);
   box-shadow:none}
-/* ===== PC 双页：静止与翻页都不要阴影特效 =====
-   Li 2026-12-30：PC 翻页不要加特效、阴影，静止时也不要。
-   书页/叶子/纸背/空白页/封底/胶带一律无 box-shadow，
-   页角掀起提示只留纯色纸面、无渐变无投影；
-   手机平板（≤1240px 单页）不在此列，保持原样 */
+/* ===== PC 双页：静止有书缝，翻页无阴影特效 =====
+   Li 2026-12-30：静止摊开时中间要有书缝和书脊阴影
+   （中间凹陷渐变），但翻页不要加特效、阴影。书缝层
+   压在静止页之上、翻动的叶子（z-index:20）之下：
+   叶子完全不透明，翻页时盖住书缝、不透出，叶子本身
+   没有折痕阴影和落影。书页/叶子/纸背/空白页/封底/
+   胶带一律无 box-shadow，页角掀起提示只留纯色纸面、
+   无渐变无投影；手机平板（≤1240px 单页）不在此列，
+   保持原样 */
+#overview .book-gutter-pc{display:none}
 @media(min-width:1241px){
   #overview .faces-stage.spread .page-face,
   #overview .faces-stage.spread .hw-leaf-face,
@@ -4232,6 +4237,21 @@ button,input,select,textarea{font-size:16px}
     background:
       radial-gradient(circle,rgba(32,32,42,.14) 1.1px,transparent 1.25px) 0 0/18px 18px,
       var(--paper)}
+  /* 书缝：正中一道细缝线，两侧向外渐淡的凹陷阴影，
+     上下收在书页墨线之内；只盖静止的左右两页 */
+  #overview .faces-stage.spread .book-gutter-pc{display:block;
+    position:absolute;z-index:5;left:50%;top:3px;bottom:3px;
+    width:76px;transform:translateX(-50%);pointer-events:none;
+    background:
+      linear-gradient(90deg,transparent calc(50% - .75px),
+        rgba(32,32,42,.45) calc(50% - .75px),
+        rgba(32,32,42,.45) calc(50% + .75px),
+        transparent calc(50% + .75px)),
+      linear-gradient(90deg,transparent 0%,
+        rgba(32,32,42,.05) 20%,rgba(32,32,42,.13) 35%,
+        rgba(32,32,42,.25) 46%,rgba(32,32,42,.34) 50%,
+        rgba(32,32,42,.25) 54%,rgba(32,32,42,.13) 65%,
+        rgba(32,32,42,.05) 80%,transparent 100%)}
 }
 </style>
 
@@ -6376,6 +6396,10 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       var html = faces.map(function (f) {
         return faceHTML(f.kind, f.i, "hw-page hw-" + f.side);
       }).join("");
+      /* PC 双页静止的书缝层：压在静止页之上、叶子之下，
+         翻页时不透明的叶子盖住它，不透出 */
+      if (spread)
+        html += '<span class="book-gutter-pc" aria-hidden="true"></span>';
       html += '<span class="corner-peel peel-l" aria-hidden="true"></span>' +
         '<span class="corner-peel peel-r" aria-hidden="true"></span>';
       if (plan) html += leafHTML(plan);
