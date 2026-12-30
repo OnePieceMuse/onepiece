@@ -4792,9 +4792,12 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
     } else {
       grid.innerHTML = rows.map(function (x) {
         var r = x.r;
+        /* 全部持仓每行只显示股票代码（中文名/英文名都不显示，
+           搜索仍按名称/代码匹配，见 matchSearch）；个别行数据里
+           没有代码时回退显示名称，不然整行只剩数字认不出是谁 */
         return '<div class="arow"><span class="rk">' + x.rank + '</span>' +
-          '<span class="nm"><span class="nm-main"><span class="nm-txt">' + esc(r.name) + "</span>" +
-          (r.ticker ? "<small>" + esc(r.ticker) + "</small>" : "") + kindChip(r) + "</span>" +
+          '<span class="nm"><span class="nm-main"><span class="nm-txt">' +
+          esc(r.ticker || r.name) + "</span>" + kindChip(r) + "</span>" +
           (r.peakCapYi != null
             ? '<span class="pk">最高市值约 <b>' + fmtPeak(r.peakCapYi) + "</b></span>"
             : "") +
