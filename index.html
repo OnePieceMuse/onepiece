@@ -3805,6 +3805,56 @@ button,input,select,textarea{font-size:16px}
       var(--bottom-padding,0px)));
     pointer-events:none}
 }
+
+/* ===== 全部持仓新增「按持股比例 ≥2%」筛选 =====
+   与搜索、最高市值筛选叠加（同时满足才显示）；20 家及以内
+   原来不显示搜索/市值筛选，但持股比例这一条照样给——
+   段永平、TCI、Ackman 这类集中持仓都在 20 家以内，
+   藏掉就等于这几家没有这个筛选。PC 端：标签 + 胶囊开关，
+   和市值胶囊同色系，选中变红；平板/移动：整行药丸条，
+   和市值下拉框同款，左边标签、右边 ≥2% 家数，点整行开关，
+   未选中家数是白底棕字、选中变红底白字，一眼分清开没开。 */
+#chronicle .all-search-row[hidden],#chronicle .all-cap-filter[hidden]{display:none}
+#chronicle .all-wt{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;
+  border:0;background:none;padding:0;cursor:pointer;font-family:inherit;text-align:left}
+#chronicle .all-wt-label{font-size:16px;font-weight:900;letter-spacing:.04em;
+  color:#8a6100;white-space:nowrap}
+#chronicle .all-wt-val{border:2px solid #ffe1a8;background:#fff7e0;color:#7a5200;
+  font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap;
+  padding:8px 14px;border-radius:999px;
+  transition:background .15s,border-color .15s,color .15s,transform .15s}
+#chronicle .all-wt-val b{font-family:"Fredoka","ZCOOL KuaiLe",sans-serif;
+  font-weight:800;margin-left:5px;opacity:.62}
+#chronicle .all-wt:hover:not(:disabled):not(.active) .all-wt-val{
+  border-color:var(--yellow);transform:translateY(-1px)}
+#chronicle .all-wt.active .all-wt-val{background:var(--red);border-color:var(--red);
+  color:#fff;box-shadow:0 4px 12px rgba(196,0,15,.32)}
+#chronicle .all-wt.active .all-wt-val b{color:var(--yellow);opacity:1}
+#chronicle .all-wt:disabled{opacity:.38;cursor:default}
+#chronicle .all-wt:focus-visible{outline:2.5px solid var(--ink);
+  outline-offset:3px;border-radius:999px}
+@media(min-width:761px){
+  #chronicle .all-wt-val{font-size:17px}
+}
+@media(max-width:760px){
+  #chronicle .all-wt-val{padding:7px 11px;border-width:1.5px}
+}
+@media(max-width:1240px){
+  #chronicle .all-wt{align-self:stretch;width:100%;min-height:48px;gap:10px;
+    padding:6px 8px 6px 16px;border:2px solid #ffe1a8;border-radius:999px;
+    background:#fff7e0;transition:border-color .15s,background .15s}
+  #chronicle .all-wt.active{border-color:var(--yellow);background:#fff}
+  #chronicle .all-wt-val{margin-left:auto;background:#fff}
+  #chronicle .all-wt:hover:not(:disabled):not(.active) .all-wt-val{transform:none}
+  #chronicle .all-wt:focus-visible{outline-offset:2px}
+}
+@media(min-width:761px) and (max-width:1240px){
+  #chronicle .all-wt{min-height:50px;padding-left:18px}
+  #chronicle .all-wt-label{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+  #chronicle .all-wt,#chronicle .all-wt-val{transition:none}
+}
 </style>
 
 </head>
@@ -4639,9 +4689,10 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
             '<div class="all-head"><span class="date" id="chronAllPeriod"></span>' +
             '<h3 id="chronAllTitle"></h3>' +
             '<button type="button" class="all-close" id="chronAllClose" aria-label="关闭全部持仓">✕</button></div>' +
-            /* 超过 20 家才显示：按公司名称/代码搜索 + 按最高市值分档筛选 */
+            /* 超过 20 家才显示搜索 + 按最高市值分档筛选；
+               按持股比例 ≥2% 不受家数限制，集中持仓也能筛 */
             '<div class="all-tools" id="chronAllTools" hidden>' +
-              '<div class="all-search-row">' +
+              '<div class="all-search-row" id="chronAllSearchRow">' +
                 '<label class="all-search">' +
                   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" ' +
                     'stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/>' +
@@ -4658,6 +4709,12 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
                 'aria-label="按历史最高市值（美元）筛选公司">' +
                 '<span class="all-cap-label">按最高市值</span>' +
               "</div>" +
+              /* 持股比例 ≥2% 开关：与搜索/市值叠加，家数打开面板时填 */
+              '<button type="button" class="all-wt" id="chronAllWt" aria-pressed="false" ' +
+                'aria-label="只看持股比例大于等于2%的持仓">' +
+                '<span class="all-wt-label">按持股比例</span>' +
+                '<span class="all-wt-val">≥2%<b id="chronAllWtCount"></b></span>' +
+              "</button>" +
             "</div>" +
             '<div class="all-grid" id="chronAllGrid"></div>' +
             (cfg.allNote ? '<p class="all-note" id="chronAllNote"></p>' : "") +
@@ -4894,6 +4951,19 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         esc(b.label) + "<b>" + n + "</b></button>";
     });
     wrap.innerHTML = html + "</div>";
+    /* 持股 ≥2% 的家数按本季全部持仓算（与市值各档同口径，
+       不随搜索/市值筛选变）；本季一家都没有时开关置灰点不了，
+       免得点出一个空列表。按钮本身不重建，焦点不丢 */
+    var wtBtn = $("chronAllWt");
+    if (wtBtn) {
+      var wtN = q.rows.filter(function (r) { return r.weight >= 2; }).length;
+      var wtCount = $("chronAllWtCount");
+      if (wtCount) wtCount.textContent = wtN;
+      wtBtn.disabled = wtN === 0;
+      wtBtn.setAttribute("aria-label", wtN === 0
+        ? "本季没有持股比例大于等于2%的持仓"
+        : "只看持股比例大于等于2%的持仓，共 " + wtN + " " + S.cfg.unit);
+    }
   }
   /* 收起市值下拉框（点选、点面板别处、Esc、关面板、窗口
      缩放跨过断点时都走这里，箭头状态一起复位） */
@@ -4921,21 +4991,24 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
   function resetAllTools() {
     S.allQuery = "";
     S.allCap = "all";
+    S.allWt = false;
     var input = $("chronAllSearch");
     if (input) input.value = "";
   }
   function renderAllGrid() {
     var q = S.order[S.allIdx], cfg = S.cfg;
     var noun = cfg.unit === "个" ? "仓位" : "持仓";
-    /* 超过 20 家才给搜索 + 市值筛选；20 家及以内保持原样直接看全 */
+    /* 超过 20 家才给搜索 + 市值筛选；持股比例 ≥2% 不受家数
+       限制，20 家以内的集中持仓也能只看 ≥2% 的那几家 */
     var showTools = q.rows.length > 20;
     var rows = q.rows.map(function (r, j) { return { r: r, rank: j + 1 }; });
-    if (showTools) {
-      /* 搜索与市值档叠加（同时满足才显示）；排名保留在全部持仓里的原名次 */
-      rows = rows.filter(function (x) {
-        return matchCap(x.r, S.allCap) && matchSearch(x.r, S.allQuery);
-      });
-    }
+    /* 三个条件叠加（同时满足才显示）；排名保留全部持仓里的原名次。
+       ≥2% 按占比真实值算，显示成 2.0% 但真实值不到 2 的不算 */
+    rows = rows.filter(function (x) {
+      if (S.allWt && x.r.weight < 2) return false;
+      return !showTools ||
+        (matchCap(x.r, S.allCap) && matchSearch(x.r, S.allQuery));
+    });
     $("chronAllPeriod").textContent = q.period;
     $("chronAllTitle").textContent = cfg.sparx
       ? "前十持仓（共 " + q.holdingCount + " 家）"
@@ -4943,7 +5016,16 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         ? "前" + cfg.topN + "大持仓"
         : "全部 " + q.rows.length + " " + cfg.unit + noun;
     var tools = $("chronAllTools");
-    if (tools) tools.hidden = !showTools;
+    if (tools) tools.hidden = !q.rows.length;
+    var searchRow = $("chronAllSearchRow");
+    if (searchRow) searchRow.hidden = !showTools;
+    var capFilter = $("chronAllCapFilter");
+    if (capFilter) capFilter.hidden = !showTools;
+    var wtBtn = $("chronAllWt");
+    if (wtBtn) {
+      wtBtn.classList.toggle("active", !!S.allWt);
+      wtBtn.setAttribute("aria-pressed", S.allWt ? "true" : "false");
+    }
     if (showTools) {
       var clearBtn = $("chronAllSearchClear");
       if (clearBtn) clearBtn.hidden = !S.allQuery;
@@ -4977,7 +5059,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       grid.innerHTML = '<p class="all-empty">这一季没有' + noun + "</p>";
     } else if (!rows.length) {
       grid.innerHTML = '<div class="all-empty-box"><p>没有找到符合条件的公司<br>' +
-        "换个名称，或放宽市值范围试试</p>" +
+        "换个名称，或放宽市值 / 持股比例范围试试</p>" +
         '<button type="button" class="all-clear-filter" data-clear-all="1">' +
         "清除搜索和筛选</button></div>";
     } else {
@@ -5201,7 +5283,8 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
     $("chronAllClose").addEventListener("click", closeAll);
     $("chronChangesClose").addEventListener("click", closeChanges);
 
-    /* 全部持仓工具条（超过 20 家才显示）：名称/代码搜索与市值筛选叠加，
+    /* 全部持仓工具条：名称/代码搜索、市值筛选与持股比例 ≥2%
+       三个条件叠加（搜索/市值超过 20 家才显示，≥2% 一直有），
        输入即筛；胶囊用事件委托，空结果的清除按钮在列表里同样委托 */
     var allSearch = $("chronAllSearch");
     if (allSearch) {
@@ -5250,6 +5333,14 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
           }
         });
       }
+    }
+    var allWt = $("chronAllWt");
+    if (allWt) {
+      allWt.addEventListener("click", function () {
+        if (allWt.disabled) return;
+        S.allWt = !S.allWt;
+        renderAllGrid();
+      });
     }
     var allGrid = $("chronAllGrid");
     if (allGrid) {
@@ -5545,7 +5636,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         return item;
       }),
       idx: 0, view: "hero", menuOpen: false, allIdx: -1, chIdx: -1,
-      allQuery: "", allCap: "all",
+      allQuery: "", allCap: "all", allWt: false,
       swiper: null, wheelLocked: false, wheelLockTimer: null,
       wrapping: false, wrapTimer: null,
       dragMoved: false, allReturnFocus: null, chReturnFocus: null, ac: null
