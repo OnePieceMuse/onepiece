@@ -315,32 +315,69 @@ body{font-family:"ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif;font-
   #overview .crow .cbar{height:11px}
   #overview .crow .cv{font-size:16px;min-width:76px;padding-left:9px}
 }
-/* ===== 前五大集中度平静配色：统一白底 + 单一红色条 =====
-   只简化集中度这一块：去掉多色卡底、斜纹条、条码/印章与倾斜，
-   文字一律墨色，条形一律纯红，方便逐行阅读。
-   上方收益率排行保持原配色，不在此覆盖 */
-#overview .c-title{transform:none;background:#fffdf6;background-image:none;
-  padding:12px 30px 14px;box-shadow:4px 5px 0 rgba(26,26,26,.85)}
-#overview .c-title::before,#overview .c-title::after{display:none}
-#overview .c-sub{transform:none;margin-bottom:24px}
+/* ===== 前五大集中度：红黄漫画风，配色克制 =====
+   只重做集中度这一块，上方收益率排行与上面全部不动。
+   米纸底大票 + 黑描边硬投影保留漫画感；行底统一白色、条形统一纯红，
+   第一名以黄色条与黄色名次章强调；去掉多色卡底、斜纹、条码、印章与倾斜，
+   标题只用一块黄牌加一条红票头，逐行阅读不眼花 */
+/* 区块标题：黄色牌面，黑描边硬投影，一颗红星点缀，无条码无倾斜 */
+#overview .c-title{transform:none;background:var(--yellow);background-image:none;
+  padding:12px 34px 14px;box-shadow:6px 7px 0 rgba(26,26,26,.9)}
+#overview .c-title::before{content:"★";position:static;width:auto;height:auto;
+  border:0;background:none;transform:none;color:var(--red);margin-right:10px}
+#overview .c-title::after{display:none}
+#overview .c-sub{transform:none;margin-bottom:26px}
 #overview .c-sub::after{display:none}
-#overview .compare-grid>div{transform:none;background:#fffdf6;background-image:none;
-  border-width:3px;box-shadow:6px 8px 0 rgba(26,26,26,.85);padding-bottom:26px}
+/* 大票：统一米纸底，淡淡网点纸纹，黑描边硬投影，不倾斜、无印章无条码 */
+#overview .compare-grid>div{transform:none;border-width:3.5px;
+  box-shadow:9px 11px 0 rgba(26,26,26,.88);padding:0 20px 22px;
+  background-color:#fff6dd;
+  background-image:radial-gradient(circle,rgba(26,26,26,.055) 1px,transparent 1.3px);
+  background-size:14px 14px;background-position:0 0;background-repeat:repeat}
 #overview .compare-grid>div::before,#overview .compare-grid>div::after{display:none}
-/* 前五大集中度：每行统一白底，条统一纯红，数值墨色 */
-#overview .compare h3{transform:none;background:#fff3bf;background-image:none;
-  border:2px solid #e3d5a3;box-shadow:none;padding:10px 18px 12px}
-#overview .compare h3 small{color:#5c5647}
+/* 票头：一条红色带通栏，白标题、黄副题，黑线收口 */
+#overview .compare h3{transform:none;background:var(--red);background-image:none;
+  color:#fff;border:0;border-bottom:3.5px solid var(--ink);box-shadow:none;
+  margin:0 -20px 18px;padding:13px 20px 11px;border-radius:12px 12px 0 0;
+  font-size:22px;letter-spacing:.08em}
+#overview .compare h3 small{color:#ffd94d;font-size:16px;margin-top:1px;letter-spacing:.06em}
+/* 每行：统一白底、黑描边、轻硬影；左侧名次章，条纯红，数值红字右对齐 */
+#overview .compare-grid>div{counter-reset:crow}
 #overview .crow,#overview .crow:nth-of-type(even),#overview .crow:nth-of-type(3n),
 #overview .crow:nth-of-type(4n),#overview .crow:first-of-type{
-  background:#fff;transform:none;border:1.5px solid #e7dfc9;box-shadow:none;
-  margin-bottom:8px;padding-top:9px;padding-bottom:9px}
-#overview .crow::before,#overview .crow::after{display:none}
-#overview .crow .cbar{background:#f3efe3;border:1.5px solid #ddd3b4;height:14px}
-#overview .crow .cbar i,#overview .crow.alt .cbar i,#overview .crow:first-of-type .cbar i{
-  background:#e60012;border-right:0}
-#overview .crow .cv,#overview .crow:nth-of-type(even) .cv,#overview .crow:first-of-type .cv{
-  color:var(--ink);border-left:0;transform:none;min-width:64px;padding-left:2px}
+  background:#fff;transform:none;border:2.5px solid var(--ink);border-radius:10px;
+  box-shadow:3px 3px 0 rgba(26,26,26,.16);
+  grid-template-columns:30px 104px minmax(0,1fr) auto;gap:12px;
+  margin-bottom:9px;padding:9px 14px}
+#overview .crow::before{counter-increment:crow;content:counter(crow);
+  position:static;width:28px;height:28px;transform:none;
+  display:flex;align-items:center;justify-content:center;
+  background:#fff;border:2.5px solid var(--ink);border-radius:50%;
+  font-family:"Fredoka","ZCOOL KuaiLe",sans-serif;font-weight:800;font-size:16px;
+  color:var(--ink);line-height:1}
+#overview .crow::after{display:none}
+#overview .crow .cn{color:var(--ink)}
+#overview .crow .cbar{background:#fff;border:2.5px solid var(--ink);height:15px;border-radius:8px}
+#overview .crow .cbar i,#overview .crow.alt .cbar i{
+  background:var(--red);border-right:2.5px solid var(--ink)}
+#overview .crow .cv,#overview .crow:nth-of-type(even) .cv{
+  color:#c4000f;border-left:0;transform:none;min-width:66px;padding:0;text-align:right}
+/* 第一名：黄条 + 黄名次章 + 略粗描边，其余与各行一致 */
+#overview .crow:first-of-type{border-width:3px;box-shadow:4px 4px 0 rgba(26,26,26,.22)}
+#overview .crow:first-of-type::before{background:var(--yellow)}
+#overview .crow:first-of-type .cbar i{background:var(--yellow)}
+#overview .crow:first-of-type .cv{color:var(--ink);transform:none}
+@media(max-width:760px){
+  #overview .c-title{padding:10px 24px 12px}
+  #overview .compare-grid>div{padding:0 14px 18px;box-shadow:6px 8px 0 rgba(26,26,26,.88)}
+  #overview .compare h3{margin:0 -14px 15px;padding:11px 14px 10px;font-size:20px}
+  #overview .crow,#overview .crow:first-of-type{
+    grid-template-columns:26px 92px minmax(0,1fr) auto;gap:8px;
+    padding:8px 10px;margin-bottom:8px}
+  #overview .crow::before{width:24px;height:24px;border-width:2px}
+  #overview .crow .cbar{height:13px}
+  #overview .crow .cv{min-width:60px}
+}
 #overview .note{color:rgba(255,255,255,.85);text-align:center;font-size:16px;line-height:1.9;max-width:680px;margin:30px auto 6px;padding:0 12px}
 #overview .to-top{position:fixed;right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:40;
   width:54px;height:54px;border-radius:50%;border:3px solid #fff;cursor:pointer;background:var(--yellow);color:var(--ink);
