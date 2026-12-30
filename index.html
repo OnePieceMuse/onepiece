@@ -3575,6 +3575,119 @@ button,input,select,textarea{font-size:16px}
   #chronicle:has(.overlay.open) .back-btn{
     visibility:hidden;pointer-events:none}
 }
+
+/* ===== 前五柱状图对比（三端统一，替代五行条形卡） =====
+   五根竖柱并排，柱高按占比相对第一名成比例（第一名最高），
+   柱顶标占比%，柱身五色与顶部占比带对应、斜纹蜡笔质感，
+   背景横向网格参考线 + 墨线基线；柱下名次（1–3 奖杯、
+   4–5 数字格）、代码+公司名、持仓金额、最高市值约$…。
+   整图是一张白纸漫画格（墨线描边+硬投影），红黄手帐风不变，
+   字号不低于 16px；手机/小平板图高吃满纸面剩余空间，
+   PC 图高与原来五行总高相近，整卡仍一屏装下。 */
+#chronicle .vchart{display:flex;flex-direction:column;width:100%;
+  min-height:0;background:#fffef8;border:2.5px solid #20202a;
+  border-radius:16px 6px 16px 6px;box-shadow:3px 3px 0 rgba(32,32,42,.9);
+  padding:10px 8px 9px}
+#chronicle .m-top5 .vchart{flex:1 1 auto}
+#chronicle .vplots{position:relative;display:flex;flex:1 1 auto;
+  min-height:96px;border-bottom:3px solid #20202a;
+  background-image:repeating-linear-gradient(to top,
+    rgba(32,32,42,.18) 0,rgba(32,32,42,.18) 1.5px,
+    transparent 1.5px,transparent 25%);
+  background-size:100% calc(100% - 27px);
+  background-position:bottom left;background-repeat:no-repeat}
+#chronicle .vplots::before{content:"";position:absolute;left:0;right:0;
+  top:27px;border-top:1.5px dashed rgba(32,32,42,.35);pointer-events:none}
+#chronicle .vplot{position:relative;flex:1 1 0;min-width:0}
+#chronicle .vbar{position:absolute;bottom:0;left:50%;
+  transform:translateX(-50%);transform-origin:50% 100%;
+  width:min(58%,56px);
+  height:max(7px,calc((100% - 27px) * var(--hh,0)));
+  background-color:var(--c);
+  background-image:repeating-linear-gradient(45deg,
+    rgba(255,255,255,.38) 0 5px,transparent 5px 10px);
+  border:2.5px solid #20202a;border-bottom:0;
+  border-radius:9px 9px 0 0;box-shadow:2.5px 0 0 rgba(32,32,42,.55)}
+#chronicle .vpct{position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc((100% - 27px) * var(--hh,0) + 7px);
+  font-family:"Fredoka","ZCOOL KuaiLe",sans-serif;font-weight:800;
+  font-size:17px;line-height:1.1;color:#c4000f;white-space:nowrap;
+  text-shadow:1.5px 1.5px 0 rgba(255,207,0,.9)}
+#chronicle .slide[data-current] .vbar{
+  animation:chron-vbarIn .45s ease backwards;animation-delay:var(--d,0ms)}
+@keyframes chron-vbarIn{
+  from{transform:translateX(-50%) scaleY(0)}
+  to{transform:translateX(-50%) scaleY(1)}}
+#chronicle .vlabs{display:flex;padding-top:8px}
+#chronicle .vlab{flex:1 1 0;min-width:0;display:flex;
+  flex-direction:column;align-items:center;text-align:center;gap:1px}
+#chronicle .vrank{width:32px;height:32px;flex:none;background:#fff;
+  color:#20202a;border:2px solid #20202a;border-radius:10px 4px 10px 4px;
+  box-shadow:2px 2px 0 #20202a;transform:rotate(-4deg);
+  font-family:"Fredoka","ZCOOL KuaiLe",sans-serif;font-weight:800;
+  font-size:16px;display:flex;align-items:center;justify-content:center}
+#chronicle .vrank.has-trophy{background:transparent;border:0;
+  box-shadow:none;transform:none}
+#chronicle .vrank.has-trophy img{flex:none;width:118%;height:118%;
+  object-fit:contain;filter:drop-shadow(2px 2px 0 rgba(32,32,42,.35))}
+#chronicle .vcode{margin-top:3px;max-width:100%;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;padding:0 3px;
+  font-family:"Fredoka","ZCOOL KuaiLe",sans-serif;font-weight:800;
+  font-size:16.5px;line-height:1.15;color:#20202a;
+  background:linear-gradient(transparent 62%,rgba(255,207,0,.65) 62% 96%,transparent 96%)}
+#chronicle .vname{max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;font-size:16px;line-height:1.15;
+  color:#777;font-weight:700}
+#chronicle .vname .kind{margin-left:3px;padding:0 5px}
+#chronicle .vamt{font-family:"Fredoka","ZCOOL KuaiLe",sans-serif;
+  font-weight:700;font-size:16px;line-height:1.15;color:#555;
+  white-space:nowrap}
+#chronicle .vlab .peak{font-size:16px;line-height:1.15;font-weight:700;
+  color:#7a5200;padding:0 2px;white-space:nowrap;
+  background:linear-gradient(transparent 55%,rgba(255,207,0,.5) 55% 96%,transparent 96%)}
+#chronicle .vlab .peak b{display:block;
+  font-family:"Fredoka","ZCOOL KuaiLe",sans-serif;font-weight:800;
+  letter-spacing:-.03em;white-space:normal;word-break:keep-all}
+#chronicle .vlab .peak.vpeak-none{background:none}
+/* 小平板：柱下标签宽裕，最高市值约一行、奖杯与字号放大一档 */
+@media(min-width:601px){
+  #chronicle .vlab .peak .vbr{display:none}
+  #chronicle .vlab .peak b{white-space:nowrap}
+  #chronicle .vrank{width:38px;height:38px;font-size:17px}
+  #chronicle .vpct{font-size:19px}
+  #chronicle .vcode{font-size:18px}
+  #chronicle .vname,#chronicle .vamt,#chronicle .vlab .peak{font-size:16.5px}
+  #chronicle .vchart{padding:12px 12px 10px}
+}
+/* 大平板/PC：图高定死与原来五行相近，字号随卡宽走 */
+@media(min-width:761px){
+  #chronicle .top5 .vplots{flex:none;height:calc(var(--u)*17.5)}
+  #chronicle .vrank{width:calc(var(--u)*5.2);height:calc(var(--u)*5.2);
+    min-width:32px;min-height:32px;font-size:max(16px,calc(var(--u)*2.6))}
+  #chronicle .vpct{font-size:max(17px,calc(var(--u)*2.9))}
+  #chronicle .vcode{font-size:max(16.5px,calc(var(--u)*2.7))}
+  #chronicle .vname,#chronicle .vamt,#chronicle .vlab .peak{
+    font-size:max(16px,calc(var(--u)*2.05))}
+}
+@media(min-width:761px) and (max-height:700px){
+  #chronicle .top5 .vplots{height:78px}
+  #chronicle .vlabs{padding-top:6px}
+  #chronicle .vrank{min-width:30px;min-height:30px}
+  #chronicle .vlab{gap:0}
+  #chronicle .vcode{margin-top:2px}
+}
+/* 手机矮屏：图区与标签一起收，字号不动，一屏装下 */
+@media(max-width:600px) and (max-height:720px){
+  #chronicle .vplots{min-height:72px}
+  #chronicle .vlabs{padding-top:6px}
+  #chronicle .vrank{width:28px;height:28px}
+  #chronicle .vlab{gap:0}
+  #chronicle .vcode{margin-top:2px}
+}
+@media(max-width:600px) and (max-height:640px){
+  #chronicle .vplots{min-height:56px}
+  #chronicle .vchart{padding-top:8px;padding-bottom:7px}
+}
 </style>
 
 </head>
@@ -4115,28 +4228,46 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       }
       return '<span class="' + cls + '">' + (j + 1) + "</span>";
     }
-    var hrows = top5.map(function (r, j) {
-      return '<div class="hrow"' + rowAttrs(r, j) + ">" + rankHTML(j, "rank") +
-        '<div><div class="name">' + rowNameHTML(r, "name-txt") + "</div>" +
-        '<div class="bar"><i style="width:' + (leader ? (r.weight / leader.weight) * 100 : 0) +
-        '%"></i></div></div>' +
-        '<div class="fig"><b>' + fmtW(r.weight) + "</b><span>" + fmtVal(r.valueYi) +
-        "</span></div></div>";
+    /* 前五柱状图对比（三端共用同一套）：五根竖柱并排，柱高按占比
+       相对第一名成比例，柱顶标占比%，五色与顶部占比带对应，
+       带横向网格参考线；柱下依次名次（1–3 奖杯、4–5 数字）、
+       代码+公司名、持仓金额、最高市值约$…（无数据留同高空位，
+       五柱标签对齐）。 */
+    function vcolName(r) {
+      var code = r.ticker || r.name;
+      var sub = r.ticker && /ETF/.test(r.name) ? r.name : legendName(r);
+      var showSub = sub && sub.toLowerCase() !== code.toLowerCase() &&
+        code.toLowerCase().indexOf(sub.toLowerCase()) < 0;
+      return '<span class="vcode" title="' + esc(r.nameEn || r.name) + '">' +
+        esc(code) + "</span>" +
+        '<span class="vname">' + (showSub ? esc(sub) : "&nbsp;") +
+        kindChip(r) + "</span>";
+    }
+    var vplots = top5.map(function (r, j) {
+      var h = leader && leader.weight ? (r.weight / leader.weight) * 100 : 0;
+      return '<div class="vplot" style="--c:' + PIE_COLORS[j] + ";--d:" +
+        j * 35 + "ms;--hh:" + (h / 100).toFixed(3) +
+        '"><span class="vpct">' + fmtW(r.weight) +
+        '</span><i class="vbar"></i></div>';
     }).join("");
-
-    /* 移动舞台一行固定两排：第一排代码+公司名，第二排最高市值徽章
-       独占一行（没有徽章也留同高空位，五家行高一致），
-       权重条贴卡片底边，不再跟徽章抢同一行互相挤压 */
-    var mrows = top5.map(function (r, j) {
-      return '<li class="m-row"' +
-        rowAttrs(r, j) + ">" + rankHTML(j, "m-rank") +
-        '<div class="m-main"><div class="m-name">' + rowNameHTML(r, "m-nm-txt", false) +
-        '</div><div class="m-peak">' + peakPill(r) + "</div></div>" +
-        '<div class="m-fig"><b>' + fmtW(r.weight) + "</b><span>" + fmtVal(r.valueYi) +
-        '</span></div>' +
-        '<div class="m-bar" aria-hidden="true"><i style="--c:' + PIE_COLORS[j] + ";width:" +
-        (leader ? (r.weight / leader.weight) * 100 : 0) + '%"></i></div></li>';
+    var vlabs = top5.map(function (r, j) {
+      return '<div class="vlab"' + rowAttrs(r, j) + ">" +
+        rankHTML(j, "vrank") + vcolName(r) +
+        '<span class="vamt">' + fmtVal(r.valueYi) + "</span>" +
+        (r.peakCapYi == null
+          ? '<span class="peak vpeak-none" aria-hidden="true">&nbsp;<br class="vbr">&nbsp;<b>&nbsp;</b></span>'
+          : '<span class="peak" title="历史最高市值约 ' + fmtPeak(r.peakCapYi) +
+            (r.peakMonth ? "（" + esc(r.peakMonth) + "）" : "") +
+            '">最高<br class="vbr">市值约<b>' +
+            fmtPeak(r.peakCapYi).replace(/(万亿|亿)$/, "<wbr>$1") +
+            "</b></span>") +
+        "</div>";
     }).join("");
+    var chartHTML = '<div class="vchart" role="img" aria-label="' +
+      esc(top5Label) + "柱状图对比：" + top5.map(function (r) {
+        return esc(r.ticker || r.name) + " " + fmtW(r.weight);
+      }).join("，") + '"><div class="vplots">' + vplots +
+      '</div><div class="vlabs">' + vlabs + "</div></div>";
 
     /* 分段页签（手机/小平板）：前五大与新进/退出一次只看一块，不再全挤一屏。
        页签上先报新进/退出家数（家数上百时只写名称，免得挤出页签），
@@ -4168,7 +4299,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
             "<div><b>" + stat2 + "</b><span>" + cfg.statLabel + "</span></div>" +
             "<div><b>" + top5Weight.toFixed(1) + "%</b><span>" + (cfg.top5StatLabel || "前五占比") + "</span></div>" +
           "</div>" +
-          '<div class="top5">' + hrows + "</div>" +
+          '<div class="top5">' + chartHTML + "</div>" +
           '<div class="changes">' + changesSummaryHTML(ch, i) + "</div>" +
           '<button type="button" class="expand-btn" data-expand="' + i + '">' +
             expandText(q, false) + "</button>" +
@@ -4190,7 +4321,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         '<section class="m-stripes">' +
           '<div class="m-year" aria-hidden="true">' + q.year + "</div>" +
           mTabs +
-          '<ol class="m-top5 m-panel is-on" data-mpanel="top">' + mrows + "</ol>" +
+          '<div class="m-top5 m-panel is-on" data-mpanel="top">' + chartHTML + "</div>" +
           '<div class="m-changes m-panel" data-mpanel="chg" hidden>' +
             /* 预览最多两家，超过两家用省略号收尾，完整名单点开看 */
             changesSummaryHTML(ch, i, 2) + "</div>" +
