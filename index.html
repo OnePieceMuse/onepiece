@@ -3782,6 +3782,29 @@ button,input,select,textarea{font-size:16px}
   #chronicle .decade-list{padding-bottom:0;margin-bottom:0}
   #chronicle .overlay button.decade{margin-bottom:0}
 }
+
+/* ===== 手机端弹出框列表末尾留白：最后一项能滑出来（只限 ≤600px） =====
+   上一版把内容区底边压到 100lvh（屏幕物理底边），背景是贴满了，
+   但 Safari 工具栏展开时可见高度只有 svh，列表滚到底时最后一行
+   正好停在工具栏后面（36 家只看得到 35 家，第 36 家滑不出来）。
+   这一版不动弹出框本身：高度仍是 100lvh+180px、白/红背景仍铺过
+   工具栏与安全区贴满底边、不露红色；只在三个滚动区（全部持仓
+   .all-grid、新进/退出 .ch-panel-body、季度选择 .overlay）末尾
+   加一段约 Safari 工具栏 + 安全区高度的留白，滚到底最后一项
+   完整升到工具栏上方，还能继续滑到尽头。
+   留白用 ::after 占位块而不是滚动容器自身的 padding-bottom：
+   Safari/Chrome 对滚动容器底部内边距不计入可滚动高度（会被吃掉，
+   等于没加），占位块是列表里的真实一项，滚动高度一定包含它。
+   PC 与平板不动。 */
+@media(max-width:600px){
+  #chronicle .all-grid::after,
+  #chronicle .ch-panel-body::after,
+  #chronicle .overlay::after{
+    content:"";display:block;flex:0 0 auto;width:100%;
+    height:calc(124px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)));
+    pointer-events:none}
+}
 </style>
 
 </head>
