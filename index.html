@@ -1991,10 +1991,9 @@ html.lenis,html.lenis body{height:auto}
   #overview .leaf-back{transform:scaleX(-1);transform-origin:0 50%;
     background:linear-gradient(270deg,#f3e6c8,#fffaf0 10%,#fffdf6 55%,#fdf3da);
     box-shadow:inset -14px 0 20px -12px rgba(140,100,40,.45)}
-  /* 透印只靠低透明度本身，就是淡淡的影子 */
-  #overview .leaf-back-ghost{position:absolute;inset:0;display:flex;
-    flex-direction:column;overflow:hidden;opacity:.12;
-    transform:scaleX(-1)}
+  /* 空白纸背不带透印：旧叶子的透印层直接不显示，
+     纸背就是统一的空白纸面，完全不透明 */
+  #overview .leaf-back-ghost{display:none}
   #overview .leaf-back-ghost.leaf-face-toc{padding:20px 22px 18px}
   #overview .leaf-back-ghost.leaf-face-page{padding:18px 24px 18px}
   #overview .leaf-back-folio{position:absolute;left:0;right:0;bottom:14px;
@@ -3970,19 +3969,23 @@ button,input,select,textarea{font-size:16px}
     width:56px;height:56px;pointer-events:none;opacity:0;
     transition:opacity .3s ease,
       transform .35s cubic-bezier(.2,.8,.25,1)}
+  /* 掀起的页角也是同一张空白纸面：同一纯色底、完全
+     不透明，只留折痕方向的一道阴影渐变 */
   #overview .peel-r{right:0;
     clip-path:polygon(100% 0,100% 72%,72% 100%,0 100%);
     transform:translate(24px,24px);
     background:
       linear-gradient(135deg,rgba(84,56,20,.34),rgba(84,56,20,0) 46%),
-      linear-gradient(315deg,#cdb586,#fff8e6 58%,#f3e7c6);
+      radial-gradient(circle,rgba(32,32,42,.14) 1.1px,transparent 1.25px) 0 0/18px 18px,
+      var(--paper);
     filter:drop-shadow(-6px -6px 6px rgba(60,32,5,.35))}
   #overview .peel-l{left:0;
     clip-path:polygon(0 0,0 72%,28% 100%,100% 100%);
     transform:translate(-24px,24px);
     background:
       linear-gradient(225deg,rgba(84,56,20,.34),rgba(84,56,20,0) 46%),
-      linear-gradient(45deg,#cdb586,#fff8e6 58%,#f3e7c6);
+      radial-gradient(circle,rgba(32,32,42,.14) 1.1px,transparent 1.25px) 0 0/18px 18px,
+      var(--paper);
     filter:drop-shadow(6px -6px 6px rgba(60,32,5,.35))}
 }
 @media(hover:hover) and (pointer:fine){
@@ -4014,14 +4017,17 @@ button,input,select,textarea{font-size:16px}
 #overview .faces-stage .page-face{flex:none;width:100%;height:100%}
 #overview .book-blank{display:none;position:absolute;z-index:2;
   /* 往右多叠 2px 到右页底下：拖动翻页时中缝哪怕有亚像素
-     缝隙，露出的也是这张空白纸，不会裂开露出封底 */
+     缝隙，露出的也是这张空白纸，不会裂开露出封底。
+     空白纸面全书统一：左空白页、静止空白页、翻页时的
+     空白纸背都是同一张点阵纸（同一纯色底、完全不透明），
+     不带渐变明暗和内阴影，书脊影由 .hw-spine 统一压 */
   left:0;top:0;width:calc(50% + 2px);height:100%;pointer-events:none;
   border:3px solid var(--ink2);border-right:0;
-  border-radius:18px 4px 6px 18px;
+  border-radius:18px 4px 6px 18px;opacity:1;
   background:
     radial-gradient(circle,rgba(32,32,42,.14) 1.1px,transparent 1.25px) 0 0/18px 18px,
     var(--paper);
-  box-shadow:inset -26px 0 28px -14px rgba(32,32,42,.32)}
+  box-shadow:none}
 /* 手机单页：目录页与机构页在翻页前后排版一致，不跳样 */
 @media(max-width:600px){
   #overview .faces-stage.single .toc-face{padding:20px 22px 18px;
@@ -4146,11 +4152,20 @@ button,input,select,textarea{font-size:16px}
     rgba(32,32,42,.34) 47%,rgba(32,32,42,.62) 50%,
     rgba(32,32,42,.34) 53%,rgba(32,32,42,.16) 58%,transparent)}
 #overview .hw-blank-face{align-items:center;justify-content:center}
-/* 左空白页翻动时的正面：和静止的左空白页一模一样，
-   无文字、无胶带、无星，只有同款点阵纸与书脊阴影 */
-#overview .hw-empty-face{padding:0;border-right:0;
+/* 静止空白页与左空白页翻动时的正面：和左空白页
+   同一张点阵纸、同一纯色底、完全不透明，无文字、
+   无胶带、无星，也不带内阴影明暗 */
+#overview .faces-stage .page-face.hw-blank-face{opacity:1;
+  background:
+    radial-gradient(circle,rgba(32,32,42,.14) 1.1px,transparent 1.25px) 0 0/18px 18px,
+    var(--paper);
+  box-shadow:none}
+#overview .hw-empty-face{padding:0;border-right:0;opacity:1;
   border-radius:18px 4px 6px 18px;
-  box-shadow:inset -26px 0 28px -14px rgba(32,32,42,.32)}
+  background:
+    radial-gradient(circle,rgba(32,32,42,.14) 1.1px,transparent 1.25px) 0 0/18px 18px,
+    var(--paper);
+  box-shadow:none}
 #overview .faces-stage.hw-last .peel-r{display:none}
 /* 翻动的叶子：不裁剪容器，纸页翻到左边时伸出书外 */
 #overview .hw-leaf-wrap{position:absolute;z-index:20;inset:0;
@@ -4162,15 +4177,19 @@ button,input,select,textarea{font-size:16px}
 /* 往回翻时翻回来的那面是内容面：内容预先水平镜像，
    和折痕的镜像叠加后正好是正常朝向，落页时与静止
    页一模一样，翻动中文字也不反。往前翻的纸背是
-   纯空白纸面，没有透印、没有文字，只留轻微纸面
-   明暗，折痕阴影由 SVG 层另画。单页圆角按正面
-   镜像给，翻过去四角才和正面一模一样 */
+   纯空白纸面，没有透印、没有文字，纸面与左空白页、
+   静止空白页完全统一：同一张点阵纸、同一纯色底、
+   完全不透明，不带渐变明暗和内阴影，只有折痕
+   阴影由 SVG 层另画。单页圆角按正面镜像给，
+   翻过去四角才和正面一模一样 */
 #overview .hw-back-content{transform:scaleX(-1)}
 #overview .hw-back-paper{position:relative;width:100%;height:100%;
-  overflow:hidden;border:3px solid var(--ink2);
+  overflow:hidden;border:3px solid var(--ink2);opacity:1;
   border-radius:7px 18px 9px 20px;
-  background:linear-gradient(105deg,#fffef8 0%,#fdf8ea 55%,#f7efdb 100%);
-  box-shadow:inset 0 0 42px rgba(120,90,40,.10)}
+  background:
+    radial-gradient(circle,rgba(32,32,42,.14) 1.1px,transparent 1.25px) 0 0/18px 18px,
+    var(--paper);
+  box-shadow:none}
 /* 双页从右页往左翻：纸背落到左页，本地左缘是书脊
    （无框、小圆角），本地右缘是外侧（大圆角） */
 #overview .hw-back-paper.hw-back-r{border-left:0;
