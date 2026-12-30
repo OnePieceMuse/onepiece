@@ -1872,9 +1872,10 @@ html.lenis,html.lenis body{height:auto}
    从掀起到落下始终和静止时一模一样。
    手指拖动时纸页跟手，松手过半自动翻完、没过半弹回。
    只有点「进入编年史」按钮才进入编年史。
-   桌面端保持海报拼贴墙，不受影响。 */
+   平板端保持海报拼贴墙；PC 端（>1240px）与手机端同一本书，
+   尺寸放大居中（见文件末尾 PC 书本块），领袖榜墙已撤。 */
 #overview .faces-stage,#overview .faces-ui{display:none}
-@media(max-width:760px){
+@media(max-width:760px),(min-width:1241px){
   #overview .hero{overflow-x:clip}
   /* 书架没了，头像墙只在桌面端出现 */
   #overview .faces{display:none}
@@ -2107,7 +2108,7 @@ html.lenis,html.lenis body{height:auto}
   #overview .page-val b{font-size:17px}
   #overview .page-enter{font-size:16px;padding:9px 6px}
 }
-@media(max-width:760px) and (prefers-reduced-motion:reduce){
+@media(max-width:760px) and (prefers-reduced-motion:reduce),(min-width:1241px) and (prefers-reduced-motion:reduce){
   #overview .toc-item,#overview .book-edges{transition:none}
 }
 /* ===== 移动端书本交互：先目录页，翻到机构页 =====
@@ -2115,7 +2116,7 @@ html.lenis,html.lenis body{height:auto}
    目录页真翻过去，露出机构页；机构页左右拖动翻章，
    左上角「‹ 目录」把目录页翻回来，翻章靠拖动书页。
    书脊中缝与书签带只在摊开双页时有意义，单页时藏起来。 */
-@media(max-width:760px){
+@media(max-width:760px),(min-width:1241px){
   #overview .faces-stage.mode-toc .right-face,
   #overview .faces-stage.mode-page .toc-face{display:none}
   #overview .faces-stage.mode-toc .book-gutter,
@@ -2294,8 +2295,8 @@ html.lenis,html.lenis body{height:auto}
    只换外观：目录先行、点一家翻页、拖动翻章、章节名
    居中、翻动中不变色，几何和交互一概不动；
    静止页和翻动的叶子用同一套纸面，掀起时不跳样。
-   桌面端海报墙不受影响。 */
-@media(max-width:760px){
+   平板端海报墙不受影响。 */
+@media(max-width:760px),(min-width:1241px){
   #overview .faces-stage{--ink2:#20202a;--paper:#fffef8}
   /* 封底：墨色硬板 + 黄色网点，微微歪着，像贴在本子底下 */
   #overview .book-board{border:3px solid #14141c;
@@ -3861,168 +3862,82 @@ button,input,select,textarea{font-size:16px}
   #chronicle .all-cap-filter.wt-only .all-wt-chip{min-height:50px}
 }
 
-/* ===== PC 端（>1240px）总览漫画墙：世界资本领袖榜排版 =====
-   排版借鉴参考图排行榜：左侧挪威主权基金冠军大卡通栏
-   （RANK 01 徽章、大字金额、冠军丝带），右侧十四家按
-   排名排横卡，每行张数递增、卡高递减（2 大 / 3 中 /
-   4 小 / 5 最小）；每张左上斜切排名徽章、左下名字、
-   右下金额。配色用回原来的红黄漫画风：明亮红底 +
-   黄点阵 + 黄虚线框、白边卡片、黄色名字贴纸、深红
-   金额胶囊（Li 2026-12-30：深红黑底金描边太暗，撤掉）。
-   图片、排名、名称、金额、点击进编年史不变；
-   ≤1240px 平板与手机书本不动，底部排行与对比不动。 */
+/* ===== PC 端（>1240px）总览：一本漫画杂志书 =====
+   Li 2026-12-30：PC 端这一块改成手机端书本那样的显示方式，
+   领袖榜墙撤掉。书的样式与交互和手机端完全同一套
+   （目录在前、点目录真翻页进机构页、拖动翻章、
+   黄色「进入编年史」按钮进入、‹ 目录返回重置第一章），
+   这里只把书放大居中、字号按 PC 尺寸放大；
+   静止页与翻动的叶子同尺寸，掀起时不跳样。
+   十五家图片、排名、名称、金额不变；
+   平板（761–1240px）海报墙、手机书本、底部排行与对比不动。 */
 @media(min-width:1241px){
-  #overview .faces{
-    position:relative;display:grid;
-    grid-template-columns:repeat(30,1fr);
-    grid-template-rows:196px 162px 142px 122px;
-    gap:14px;max-width:1420px;height:auto;
-    margin:36px auto 24px;padding:58px 22px 22px;
-    border:3px dashed rgba(255,207,0,.55);border-radius:28px;
-    background-color:var(--red);
-    background-image:
-      radial-gradient(rgba(255,207,0,.17) 1.6px,transparent 1.7px),
-      radial-gradient(900px 480px at 18% 0%,rgba(255,207,0,.20),transparent 60%),
-      linear-gradient(160deg,#f51a2c 0%,#e60012 55%,#cf000f 100%);
-    background-size:24px 24px,100% 100%,100% 100%;
-    box-shadow:0 24px 48px rgba(90,0,6,.45);
-    transform:none}
-  /* 面板题头：右上领袖榜标题，冠军上方留空 */
-  #overview .faces::before{content:"世界资本领袖榜";
-    position:absolute;top:12px;right:24px;pointer-events:none;
-    font-size:30px;font-weight:900;letter-spacing:.14em;line-height:1.2;
-    color:var(--yellow);transform:rotate(-1deg);
-    text-shadow:.05em .05em 0 rgba(90,0,6,.55)}
-  #overview .faces::after{content:"GLOBAL CAPITAL LEADERBOARD · TOP CONTENDERS";
-    position:absolute;top:20px;left:24px;pointer-events:none;
-    font-family:"Fredoka","ZCOOL KuaiLe",sans-serif;font-weight:800;
-    font-size:16px;letter-spacing:.22em;color:rgba(255,255,255,.92);
-    text-shadow:0 1px 8px rgba(120,0,8,.65)}
-  /* 通用卡：白边漫画格，悬停浮起、白边变黄边 */
-  #overview .faces a:nth-child(n){
-    flex:none;grid-column:auto;grid-row:auto;aspect-ratio:auto;
-    margin:0;border:3px solid #fff;border-radius:16px 6px 16px 6px;
-    background:var(--red-deep);box-shadow:0 14px 28px rgba(80,0,5,.45);
-    transform:none;z-index:auto;
-    transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
-  #overview .faces a:nth-child(n):hover,
-  #overview .faces a:nth-child(n):focus-visible{
-    transform:translateY(-5px);z-index:6;border-color:var(--yellow);
-    box-shadow:0 22px 40px rgba(80,0,5,.55)}
-  #overview .faces a:nth-child(n):hover img,
-  #overview .faces a:nth-child(n):focus-visible img{transform:scale(1.05)}
-  /* 底部压暗渐变，托住名字与金额牌 */
-  #overview .faces a:nth-child(n)::after{
-    background:linear-gradient(180deg,rgba(90,0,6,.20) 0%,transparent 30%,transparent 58%,rgba(70,0,5,.55) 100%)}
-  /* 斜切排名徽章：左上压卡角 */
-  #overview .faces a:nth-child(n)::before{
-    top:0;left:0;padding:5px 20px 6px 14px;
-    font-size:24px;font-weight:900;letter-spacing:.04em;
-    color:#7a0008;-webkit-text-fill-color:#7a0008;-webkit-text-stroke:0;
-    background:var(--yellow);
-    clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);
-    transform:none;text-shadow:none;
-    box-shadow:none}
-  /* 名字：左下歪贴的黄色贴纸（原来的样子） */
-  #overview .faces a:nth-child(n) .face-name{
-    left:12px;bottom:12px;background:var(--yellow);color:#7a0008;text-shadow:none;
-    padding:3px 11px 4px;border-radius:4px 12px 4px 12px;
-    box-shadow:0 5px 12px rgba(80,0,5,.45);
-    font-size:19px;font-weight:900;letter-spacing:.04em;
-    transform:rotate(-2.5deg);transform-origin:left bottom;
-    transition:transform .22s ease}
-  #overview .faces a:nth-child(even) .face-name{transform:rotate(2deg)}
-  #overview .faces a:nth-child(n):hover .face-name,
-  #overview .faces a:nth-child(n):focus-visible .face-name{transform:rotate(0deg) scale(1.06)}
-  /* 金额：右下深红小胶囊、黄字（原来的样子） */
-  #overview .faces a:nth-child(n) .face-val{
-    left:auto;right:12px;bottom:11px;
-    background:rgba(80,0,5,.78);
-    color:var(--yellow);text-shadow:none;
-    padding:3px 13px;border-radius:999px;clip-path:none;
-    font-family:"Fredoka","ZCOOL KuaiLe",sans-serif;font-weight:900;
-    font-size:19px;letter-spacing:.02em;white-space:nowrap}
-  /* 版面：冠军通栏占左 10 列，右侧 20 列四行递进 */
-  #overview .faces a:nth-child(1){grid-column:1/span 10;grid-row:1/span 4}
-  #overview .faces a:nth-child(2){grid-column:11/span 11;grid-row:1}
-  #overview .faces a:nth-child(3){grid-column:22/span 9;grid-row:1}
-  #overview .faces a:nth-child(4){grid-column:11/span 7;grid-row:2}
-  #overview .faces a:nth-child(5){grid-column:18/span 7;grid-row:2}
-  #overview .faces a:nth-child(6){grid-column:25/span 6;grid-row:2}
-  #overview .faces a:nth-child(7){grid-column:11/span 5;grid-row:3}
-  #overview .faces a:nth-child(8){grid-column:16/span 5;grid-row:3}
-  #overview .faces a:nth-child(9){grid-column:21/span 5;grid-row:3}
-  #overview .faces a:nth-child(10){grid-column:26/span 5;grid-row:3}
-  #overview .faces a:nth-child(11){grid-column:11/span 4;grid-row:4}
-  #overview .faces a:nth-child(12){grid-column:15/span 4;grid-row:4}
-  #overview .faces a:nth-child(13){grid-column:19/span 4;grid-row:4}
-  #overview .faces a:nth-child(14){grid-column:23/span 4;grid-row:4}
-  #overview .faces a:nth-child(15){grid-column:27/span 4;grid-row:4}
-  /* 后两行卡窄，名字与金额收一号防挤 */
-  #overview .faces a:nth-child(n+7) .face-name{font-size:17px;left:11px}
-  #overview .faces a:nth-child(n+7) .face-val{font-size:17px;padding:2px 11px}
-  #overview .faces a:nth-child(n+11) .face-name{font-size:16px;bottom:34px}
-  #overview .faces a:nth-child(n+11) .face-val{font-size:16px;bottom:8px}
-  /* ===== 冠军大卡：挪威主权基金 ===== */
-  #overview .faces a:nth-child(1){
-    border:4px solid #fff;border-radius:22px 8px 22px 8px;
-    box-shadow:0 22px 44px rgba(80,0,5,.55)}
-  #overview .faces a:nth-child(1)::after{
-    background:linear-gradient(180deg,rgba(90,0,6,.20) 0%,transparent 30%,
-      transparent 50%,rgba(90,0,6,.72) 80%,rgba(70,0,5,.92) 100%)}
-  #overview .faces a:nth-child(1)::before{content:"RANK 01";
-    top:16px;left:18px;padding:7px 24px 8px 16px;font-size:30px;
-    color:#7a0008;-webkit-text-fill-color:#7a0008;text-shadow:none;
-    background:var(--yellow);
-    clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
-  /* 冠军名字：一张居中的大黄贴纸 */
-  #overview .faces a:nth-child(1) .face-name{
-    left:50%;right:auto;bottom:176px;width:fit-content;max-width:92%;
-    text-align:center;white-space:nowrap;
-    background:var(--yellow);color:#7a0008;
-    padding:6px 18px 8px;border-radius:6px 16px 6px 16px;
-    box-shadow:0 8px 18px rgba(80,0,5,.5);
-    font-size:44px;letter-spacing:.08em;text-shadow:none;
-    transform:translateX(-50%) rotate(-1.5deg);transform-origin:center}
-  #overview .faces a:nth-child(1):hover .face-name,
-  #overview .faces a:nth-child(1):focus-visible .face-name{
-    transform:translateX(-50%) rotate(0deg) scale(1.03)}
-  #overview .faces a:nth-child(1) .face-name::before{
-    content:"NORWAY SOVEREIGN WEALTH FUND";display:block;
-    font-family:"Fredoka","ZCOOL KuaiLe",sans-serif;font-weight:800;
-    font-size:16px;letter-spacing:.08em;white-space:nowrap;color:#b8000e;margin-bottom:6px;
-    text-shadow:none}
-  /* 黄色大字金额 + 黄色冠军丝带 */
-  #overview .faces a:nth-child(1) .face-val{
-    left:0;right:0;bottom:34px;text-align:center;
-    background:none;clip-path:none;padding:0;border-radius:0;
-    font-size:56px;line-height:1.1;color:var(--yellow);
-    text-shadow:0 3px 0 rgba(122,0,8,.95)}
-  #overview .faces a:nth-child(1) .face-val::after{
-    content:"★ CHAMPION ★";display:block;width:fit-content;
-    margin:12px auto 0;padding:5px 34px;
-    font-size:17px;letter-spacing:.34em;color:#7a0008;text-shadow:none;
-    background:var(--yellow);
-    clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,16px 100%)}
-  /* 取景：人物在画面右侧，横卡对准脸 */
-  #overview .faces a:nth-child(1) img{object-position:50% 30%}
-  #overview .faces a:nth-child(2) img{object-position:78% 24%}
-  #overview .faces a:nth-child(3) img{object-position:80% 28%}
-  #overview .faces a:nth-child(4) img{object-position:72% 24%}
-  #overview .faces a:nth-child(5) img{object-position:78% 26%}
-  #overview .faces a:nth-child(6) img{object-position:76% 26%}
-  #overview .faces a:nth-child(7) img{object-position:76% 26%}
-  #overview .faces a:nth-child(8) img{object-position:78% 26%}
-  #overview .faces a:nth-child(9) img{object-position:74% 26%}
-  #overview .faces a:nth-child(10) img{object-position:72% 26%}
-  #overview .faces a:nth-child(11) img{object-position:76% 26%}
-  #overview .faces a:nth-child(12) img{object-position:76% 24%}
-  #overview .faces a:nth-child(13) img{object-position:76% 24%}
-  #overview .faces a:nth-child(14) img{object-position:78% 26%}
-  #overview .faces a:nth-child(15) img{object-position:74% 26%}
-}
-@media(min-width:1241px) and (prefers-reduced-motion:reduce){
-  #overview .faces a{transition:none}
+  #overview .faces-stage{width:min(600px,92vw);
+    margin:48px auto 10px;cursor:grab}
+  #overview .faces-stage.mode-toc,#overview .faces-stage.mode-page{
+    height:800px}
+  /* 封底与胶带按大书放大 */
+  #overview .book-board{inset:10px -22px -18px -22px}
+  #overview .book-board::before,#overview .book-board::after{
+    width:150px;height:36px}
+  #overview .book-board::before{top:-20px;left:44px}
+  #overview .book-board::after{bottom:-22px;right:52px}
+  /* 目录页（静止页与叶子同一套） */
+  #overview .faces-stage.mode-toc .toc-face,
+  #overview .leaf-face-toc,
+  #overview .leaf-back-ghost.leaf-face-toc{padding:34px 40px 30px}
+  #overview .toc-face::before,
+  #overview .leaf-strip-face.leaf-face-toc::before{
+    top:16px;right:-40px;width:140px;height:34px}
+  #overview .toc-face::after,
+  #overview .leaf-strip-face.leaf-face-toc::after{
+    right:20px;bottom:12px;font-size:26px}
+  #overview .toc-title{padding-bottom:14px}
+  #overview .faces-stage.mode-toc .toc-title b,
+  #overview .leaf-face-toc .toc-title b{font-size:36px}
+  #overview .faces-stage.mode-toc .toc-title span,
+  #overview .leaf-face-toc .toc-title span{font-size:18px;
+    padding:3px 9px 3px 11px}
+  #overview .faces-stage.mode-toc .toc-item,
+  #overview .leaf-face-toc .toc-item{
+    padding:6px 14px 6px 10px;gap:14px}
+  #overview .faces-stage.mode-toc .toc-item .toc-no,
+  #overview .leaf-face-toc .toc-item .toc-no{
+    width:38px;height:29px;font-size:19px}
+  #overview .faces-stage.mode-toc .toc-item .toc-nm,
+  #overview .leaf-face-toc .toc-item .toc-nm{font-size:21px}
+  #overview .faces-stage.mode-toc .toc-item .toc-pg,
+  #overview .leaf-face-toc .toc-item .toc-pg{font-size:19px}
+  /* 机构页（静止页与叶子同一套） */
+  #overview .faces-stage.mode-page .right-face,
+  #overview .leaf-face-page,
+  #overview .leaf-back-ghost.leaf-face-page{padding:30px 40px}
+  #overview .page-top{padding-bottom:16px}
+  #overview .page-back{min-height:44px;font-size:19px;
+    padding:9px 16px 9px 12px}
+  #overview .page-kicker{font-size:19px;letter-spacing:.2em;
+    padding:6px 14px 6px 20px}
+  #overview .page-folio{font-size:18px;padding:4px 10px}
+  #overview .faces-stage.mode-page .page-plate,
+  #overview .leaf-face-page .page-plate{height:44%;margin-top:20px}
+  #overview .page-plate::after{width:130px;height:30px;top:9px}
+  #overview .page-rank{top:12px;left:12px;font-size:19px;
+    padding:5px 14px}
+  #overview .faces-stage.mode-page .page-name,
+  #overview .leaf-face-page .page-name{font-size:46px;margin-top:18px}
+  #overview .page-val{margin-top:8px;gap:12px}
+  #overview .page-val span{font-size:18px;padding:3px 12px}
+  #overview .faces-stage.mode-page .page-val b,
+  #overview .leaf-face-page .page-val b{font-size:34px}
+  #overview .faces-stage.mode-page .page-enter,
+  #overview .leaf-face-page .page-enter{
+    font-size:21px;padding:16px 8px;margin-top:18px}
+  #overview .page-drag-hint{font-size:17px;padding-top:16px}
+  #overview .leaf-back-folio{font-size:18px;bottom:20px}
+  #overview .leaf-blank{font-size:22px}
+  /* 书下方提示 */
+  #overview .faces-ui{margin-top:36px}
+  #overview .faces-hint{font-size:19px}
 }
 </style>
 
@@ -6041,7 +5956,8 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
      只能掀起一点，松手弹回，像真书翻到头。
      状态只有 idle / flipping 两种，动画中输入直接忽略。
      只有点「进入编年史」按钮才进编年史。
-     桌面端是海报墙，这套逻辑只在移动端接管。 */
+     平板端是海报墙；这套逻辑在手机端与 PC 端（>1240px）接管，
+     PC 上鼠标按住拖动同样翻页。 */
   (function () {
     var facesEl = overviewEl.querySelector(".faces");
     var stageEl = overviewEl.querySelector(".faces-stage");
@@ -6053,7 +5969,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       stageEl.querySelectorAll(".toc-item"));
     var cards = Array.prototype.slice.call(facesEl.querySelectorAll("a"));
     if (!tocItems.length || !cards.length) return;
-    var mobile = window.matchMedia("(max-width:760px)");
+    var mobile = window.matchMedia("(max-width:760px), (min-width:1241px)");
     var CHAPTERS = ["第一章", "第二章", "第三章", "第四章", "第五章",
       "第六章", "第七章", "第八章", "第九章", "第十章", "第十一章", "第十二章",
       "第十三章", "第十四章", "第十五章"];
