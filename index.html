@@ -3698,6 +3698,24 @@ button,input,select,textarea{font-size:16px}
   #chronicle .ch-nm{display:none}
   #chronicle .ch-code{display:inline}
 }
+
+/* ===== 全部持仓「按最高市值」筛选区：平板/移动整齐网格 =====
+   >1240px 保持原来的标题+胶囊同行自然换行；≤1240px 标题单独
+   一行，五个筛选按钮两列等宽网格、间距均匀，最后一行按钮
+   拉满整行，文字居中，选中态红色不变，字号不低于 16px。 */
+@media(max-width:1240px){
+  #chronicle .all-cap-filter{display:grid;grid-template-columns:1fr 1fr;
+    gap:8px;align-items:stretch}
+  #chronicle .all-cap-label{grid-column:1/-1;font-size:16px;line-height:1.3}
+  #chronicle .all-cap-chip{width:100%;min-width:0;min-height:44px;
+    display:flex;align-items:center;justify-content:center;
+    text-align:center;font-size:16px;padding:9px 4px}
+  #chronicle .all-cap-chip:last-child{grid-column:1/-1}
+}
+@media(min-width:761px) and (max-width:1240px){
+  #chronicle .all-cap-filter{gap:10px}
+  #chronicle .all-cap-chip{font-size:17px;min-height:46px;padding:10px 8px}
+}
 </style>
 
 </head>
