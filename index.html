@@ -4143,7 +4143,7 @@ button,input,select,textarea{font-size:16px}
 #overview .faces-stage.spread.hw-show-blank .book-blank{display:block}
 /* PC 双页翻页不要阴影特效（Li 2026-12-30）：纸面纯色
    完全不透明，翻页时没有折痕阴影和落影，只剩纸本身
-   在翻；静止时中间的书缝影见文件末尾书缝层 */
+   在翻；中间只有一道书缝细线，见文件末尾书缝层 */
 #overview .hw-blank-face{align-items:center;justify-content:center}
 /* 静止空白页与左空白页翻动时的正面：和左空白页
    同一张点阵纸、同一纯色底、完全不透明，无文字、
@@ -4216,32 +4216,50 @@ button,input,select,textarea{font-size:16px}
   box-shadow:none}
 /* ===== PC 双页：只留书缝细线，不加阴影 =====
    Li 2026-12-30：中间只留一道书缝细线，两侧不要
-   阴影渐变，翻页也不要加特效、阴影。书缝层压在
-   静止页之上、翻动的叶子（z-index:20）之下：叶子
-   完全不透明，翻页时盖住书缝、不透出，叶子本身
-   没有折痕阴影和落影。书页/叶子/纸背/空白页/封底/
-   胶带一律无 box-shadow，页角掀起提示只留纯色纸面、
-   无渐变无投影；只管 PC（>1240px 双页），手机平板
-   （≤1240px 单页）不动，保持原样 */
+   阴影渐变，翻页也不要加特效、阴影。按住拖动时
+   书缝也不许有任何阴影变化：书缝线压在翻动的
+   叶子（z-index:20）之上，静止、按住、拖动、落页
+   全程都是同一道 1.5px 细线，不被叶子盖住变淡、
+   也不在两侧投渐变。左右页、叶子正反面、空白页
+   靠近书缝处一律同一张点阵纸、完全不透明，无
+   box-shadow、无 filter、无明暗渐变。只管 PC
+   （>1240px 双页），手机平板（≤1240px 单页）不动 */
 #overview .book-gutter-pc{display:none}
 @media(min-width:1241px){
   #overview .faces-stage.spread .page-face,
   #overview .faces-stage.spread .hw-leaf-face,
   #overview .faces-stage.spread .hw-back-paper,
+  #overview .faces-stage.spread .hw-leaf-wrap,
+  #overview .faces-stage.spread .hw-leaf-front,
+  #overview .faces-stage.spread .hw-leaf-back,
   #overview .faces-stage.spread .book-blank,
   #overview .faces-stage.spread .book-board,
   #overview .faces-stage.spread .book-board::before,
-  #overview .faces-stage.spread .book-board::after{box-shadow:none}
-  #overview .faces-stage.spread .peel-r,
-  #overview .faces-stage.spread .peel-l{filter:none;
+  #overview .faces-stage.spread .book-board::after{
+    box-shadow:none;filter:none;transition:none}
+  /* 近书缝纸面全程统一：静止页、底页、叶子正面、
+     纸背、左空白页都是同一张点阵纸，无渐变明暗 */
+  #overview .faces-stage.spread .page-face,
+  #overview .faces-stage.spread .hw-back-paper,
+  #overview .faces-stage.spread .book-blank{
     background:
       radial-gradient(circle,rgba(32,32,42,.14) 1.1px,transparent 1.25px) 0 0/18px 18px,
       var(--paper)}
-  /* 书缝：正中只留一道细缝线，两侧不加阴影渐变，
-     上下收在书页墨线之内；只盖静止的左右两页 */
+  /* 旧书缝渐变层 / 书签带在 PC 一律不出现 */
+  #overview .faces-stage.spread .book-gutter,
+  #overview .faces-stage.spread .book-ribbon{display:none}
+  #overview .faces-stage.spread .peel-r,
+  #overview .faces-stage.spread .peel-l{filter:none;box-shadow:none;
+    background:
+      radial-gradient(circle,rgba(32,32,42,.14) 1.1px,transparent 1.25px) 0 0/18px 18px,
+      var(--paper)}
+  /* 书缝：正中只留一道 1.5px 细线，压在叶子之上，
+     按住拖动全程恒定不变，两侧不加阴影渐变，
+     上下收在书页墨线之内 */
   #overview .faces-stage.spread .book-gutter-pc{display:block;
-    position:absolute;z-index:5;left:50%;top:3px;bottom:3px;
+    position:absolute;z-index:30;left:50%;top:3px;bottom:3px;
     width:1.5px;transform:translateX(-50%);pointer-events:none;
+    opacity:1;box-shadow:none;filter:none;transition:none;
     background:rgba(32,32,42,.45)}
 }
 </style>
@@ -6387,8 +6405,8 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       var html = faces.map(function (f) {
         return faceHTML(f.kind, f.i, "hw-page hw-" + f.side);
       }).join("");
-      /* PC 双页静止的书缝层：压在静止页之上、叶子之下，
-         翻页时不透明的叶子盖住它，不透出 */
+      /* PC 双页书缝细线：压在叶子之上，静止与按住拖动
+         全程都是同一道线，不被叶子盖住、没有阴影变化 */
       if (spread)
         html += '<span class="book-gutter-pc" aria-hidden="true"></span>';
       html += '<span class="corner-peel peel-l" aria-hidden="true"></span>' +
