@@ -6549,9 +6549,12 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       f.progress = Math.max(0, Math.min(1,
         (f.dir === "fwd" ? f.cx - px : px - f.cx) / (2 * w)));
     }
+    /* 五次 smootherstep：起落的速度与加速度都为零，
+       中途峰值速度也比三次缓动低，翻页丝滑平和、
+       不猛冲也不顿挫；三端自动翻页与单页松手落页
+       共用这一条曲线，时长不变、只是走得更柔 */
     function easeInOut(t) {
-      return t < 0.5 ? 4 * t * t * t
-        : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      return t * t * t * (t * (t * 6 - 15) + 10);
     }
     /* 页角扫到目标点。自动翻页（点目录等）从静止起步，
        中途微微抬起像真纸；抬升用 sin² 包络，起落速度
@@ -6603,7 +6606,9 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
             h00 * sy + h10 * dur * vy + h01 * ty);
         } else {
           var e = easeInOut(t);
-          var s = Math.sin(Math.PI * t);
+          /* 抬升跟缓动后的进度同步，不先于横移把页角
+             抬起来，整条弧线一气呵成 */
+          var s = Math.sin(Math.PI * e);
           setPoint(sx + (tx - sx) * e,
             sy + (ty - sy) * e + s * s * lift *
               Math.min(1, Math.abs(tx - sx) / f.w));
@@ -6642,9 +6647,10 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
     }
     function animateAngle(to, dur, done) {
       var f = flip, from = f.angle;
-      var id = ++animId, t0 = performance.now();
+      var id = ++animId, t0 = null;
       function frame(now) {
         if (id !== animId || flip !== f) return;
+        if (t0 === null) t0 = now;   /* 第一帧停在起始角度 */
         var t = Math.min(1, (now - t0) / dur);
         setAngle(from + (to - from) * easeInOut(t));
         if (t < 1) requestAnimationFrame(frame);
@@ -6689,7 +6695,8 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         };
         setAngle(flip.angle);
         if (animate)
-          animateAngle(plan.dir === "fwd" ? -180 : 0, 650, finishFlip);
+          animateAngle(plan.dir === "fwd" ? -180 : 0,
+            plan.dur || 650, finishFlip);
         return true;
       }
       var W = stageEl.clientWidth, H = stageEl.clientHeight;
@@ -6716,7 +6723,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       setPoint(cx + (plan.dir === "fwd" ? -2 : 2), cy);
       if (animate) {
         var fx = plan.dir === "fwd" ? -w : 2 * w;
-        animateTo(fx, cy, 680, finishFlip);
+        animateTo(fx, cy, plan.dur || 680, finishFlip);
       }
       return true;
     }
@@ -6758,9 +6765,14 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         done: function () { mode = "page"; active = j; }
       };
     }
+    /* 点「‹ 目录」回目录单独放慢：三端统一约 1150ms
+       平滑翻回去（PC 原 680ms、手机平板原 650ms 太快）；
+       dur 只在自动翻页时用，拖动回目录松手落页的
+       速度不变，其他翻页时长也不变 */
     function tocPlan(corner) {
       if (spread) return {
         dir: "back", side: "l", corner: corner, canComplete: true,
+        dur: 1150,
         frontKind: "empty", frontI: 0,
         backKind: "toc", backI: 0,
         showBlank: true,
@@ -6769,6 +6781,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       };
       return {
         dir: "back", side: "full", corner: corner, canComplete: true,
+        dur: 1150,
         frontKind: "toc", frontI: 0,
         under: [{ kind: "chapter", i: active, side: "full" }],
         done: function () { mode = "toc"; active = 0; }
