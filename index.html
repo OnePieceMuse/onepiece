@@ -3306,25 +3306,35 @@ button,input,select,textarea{font-size:16px}
 @media(min-width:761px) and (max-height:640px){
   #chronicle .cover{height:max(calc(var(--u)*19.2),84px)}
 }
-/* ===== 手机端底部红块修复（只限手机宽度，PC/平板不动） =====
-   iPhone Safari 打开在线版时，季度胶囊条下方露出一大块纯红：
-   编年史层原来靠 inset:0 贴布局视口，Safari 工具栏收起后
-   实际可见高度变大、布局视口没跟上，胶囊条停在旧的底部，
-   下面露出 body 的红底。改法：整层高度按实际可见高度
-   100dvh 算（工具栏收起/展开时自动跟随），层内原来 fixed
-   的舞台、封面、结尾页、菜单、面板、回封面按钮和季度条
-   全部改成相对这一层 absolute 定位，季度条的 bottom 仍是
-   6px + 安全区，于是永远贴近屏幕底部，不再露红块。
-   视觉与排版一概不变。 */
+/* ===== 手机端底部红块修复（只限 ≤600px，PC/平板不动） =====
+   iPhone Safari 打开在线版时，白色季度胶囊条下方仍有约 90px
+   纯红空白。上一版只把编年史层改成 100dvh，季度条 bottom 和
+   --bar-h（舞台高度）里仍叠着 max(安全区, --bottom-padding)：
+   这个变量一旦带值，胶囊条就被顶离屏幕底部、舞台同时缩短，
+   下方露出 body 的红底。这一版在手机宽度内把 --bottom-padding
+   彻底去掉：季度条 bottom 只留 6px + safe-area-inset-bottom
+   直接贴屏幕底部，--bar-h 只按 68px + 安全区算，编年史层
+   高度用 100dvh 铺满实际可见高度（Safari 工具栏收起/展开时
+   自动跟随），body 不留任何底部空白。层内原来 fixed 的舞台、
+   封面、结尾页、菜单、面板、回封面按钮和季度条全部相对
+   这一层 absolute 定位。视觉与排版一概不变。 */
 @media(max-width:600px){
-  #chronicle{top:0;bottom:auto;height:100vh;height:100dvh}
+  html,body{margin:0;padding:0}
+  body{padding-bottom:0}
+  #chronicle{top:0;bottom:auto;height:100vh;height:100dvh;
+    --bar-h:calc(68px + env(safe-area-inset-bottom,0px));
+    --mh:calc(100dvh - var(--bar-h))}
   #chronicle .timeline,#chronicle .hero,#chronicle .overlay,
   #chronicle .load-note{position:absolute;inset:0}
   #chronicle .stream-end{position:absolute}
   #chronicle .all-panel{position:absolute}
   #chronicle .totop{position:absolute}
-  #chronicle .yearbar{position:absolute;
-    bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #chronicle .yearbar{position:absolute;padding-bottom:6px;
+    bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  #chronicle[data-view="hero"] .hero{
+    padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  #chronicle[data-view="hero"] .scroll-hint{
+    bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 }
 </style>
 
