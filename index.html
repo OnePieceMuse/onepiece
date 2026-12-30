@@ -3306,31 +3306,38 @@ button,input,select,textarea{font-size:16px}
 @media(min-width:761px) and (max-height:640px){
   #chronicle .cover{height:max(calc(var(--u)*19.2),84px)}
 }
-/* ===== 手机端底部红块修复（只限 ≤600px，PC/平板不动） =====
-   iPhone Safari 打开在线版时，白色季度胶囊条下方仍有约 90px
-   纯红空白。上一版只把编年史层改成 100dvh，季度条 bottom 和
-   --bar-h（舞台高度）里仍叠着 max(安全区, --bottom-padding)：
-   这个变量一旦带值，胶囊条就被顶离屏幕底部、舞台同时缩短，
-   下方露出 body 的红底。这一版在手机宽度内把 --bottom-padding
-   彻底去掉：季度条 bottom 只留 6px + safe-area-inset-bottom
-   直接贴屏幕底部，--bar-h 只按 68px + 安全区算，编年史层
-   高度用 100dvh 铺满实际可见高度（Safari 工具栏收起/展开时
-   自动跟随），body 不留任何底部空白。层内原来 fixed 的舞台、
-   封面、结尾页、菜单、面板、回封面按钮和季度条全部相对
-   这一层 absolute 定位。视觉与排版一概不变。 */
+/* ===== 手机端上下红块修复（只限 ≤600px，PC/平板不动） =====
+   iPhone 打开在线版季度页，屏幕顶部有一条纯红、底部季度
+   胶囊条下方还有大块纯红，整页没铺满屏幕。上一版把编年史层
+   定成 height:100dvh 的固定高度：Safari 工具栏收起/展开时
+   dvh 与实际可见高度对不上，层比屏幕矮一截，上下就露出
+   body 的红底。这一版不再用任何固定高度：html/body 高度
+   铺满（viewport 已带 viewport-fit=cover，层能伸进安全区），
+   编年史层 position:fixed; inset:0 四边直接锚定视口，
+   工具栏怎么变都铺满整个屏幕；层内原来 fixed 的舞台、封面、
+   结尾页、菜单、面板、回封面按钮和季度条全部相对这一层
+   absolute 定位。顶部「总览」拉手贴屏幕顶边（top:0），
+   底部季度条只留 safe-area-inset-bottom 安全区贴屏幕底边，
+   --bar-h 相应按胶囊 58px + 上方 4px 间距 + 安全区算，
+   舞台与胶囊的相对位置和原来一模一样。手机宽度内也不再
+   叠 --bottom-padding（那是 App 内嵌页的底部栏高度，在线版
+   没有这条栏，叠上只会把胶囊顶离屏幕底部）。视觉与排版
+   一概不变。 */
 @media(max-width:600px){
-  html,body{margin:0;padding:0}
+  html,body{height:100%;min-height:100dvh;margin:0;padding:0}
   body{padding-bottom:0}
-  #chronicle{top:0;bottom:auto;height:100vh;height:100dvh;
-    --bar-h:calc(68px + env(safe-area-inset-bottom,0px));
+  #chronicle{position:fixed;inset:0;top:0;right:0;bottom:0;left:0;
+    width:auto;height:auto;margin:0;
+    --bar-h:calc(62px + env(safe-area-inset-bottom,0px));
     --mh:calc(100dvh - var(--bar-h))}
   #chronicle .timeline,#chronicle .hero,#chronicle .overlay,
   #chronicle .load-note{position:absolute;inset:0}
   #chronicle .stream-end{position:absolute}
   #chronicle .all-panel{position:absolute}
   #chronicle .totop{position:absolute}
+  #chronicle .back-btn:not(.load-back){top:0}
   #chronicle .yearbar{position:absolute;padding-bottom:6px;
-    bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+    bottom:env(safe-area-inset-bottom,0px)}
   #chronicle[data-view="hero"] .hero{
     padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
   #chronicle[data-view="hero"] .scroll-hint{
