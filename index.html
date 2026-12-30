@@ -4215,11 +4215,11 @@ button,input,select,textarea{font-size:16px}
   box-shadow:none}
 /* ===== PC 双页：只留书缝细线，不加阴影 =====
    Li 2026-12-30：中间只留一道书缝细线，两侧不要
-   阴影渐变，翻页也不要加特效、阴影。按住拖动时
-   书缝也不许有任何阴影变化：书缝线压在翻动的
-   叶子（z-index:20）之上，静止、按住、拖动、落页
-   全程都是同一道 1.5px 细线，不被叶子盖住变淡、
-   也不在两侧投渐变。左右页、叶子正反面、空白页
+   阴影渐变，翻页也不要加特效、阴影。翻页时翻动
+   的纸张应该盖过书缝：书缝线在叶子（z-index:20）
+   下方，纸翻过中线时把书缝盖住，像真书一样；静止
+   时书缝细线正常显示在静止页之上。两侧不投渐变。
+   左右页、叶子正反面、空白页
    靠近书缝处一律同一张点阵纸、完全不透明，无
    box-shadow、无 filter、无明暗渐变。只管 PC
    （>1240px 双页），手机平板（≤1240px 单页）不动 */
@@ -4269,14 +4269,15 @@ button,input,select,textarea{font-size:16px}
     background:
       radial-gradient(circle,rgba(32,32,42,.14) 1.1px,transparent 1.25px) 0 0/18px 18px,
       var(--paper)}
-  /* 书缝：正中只留一道 1px 纯色细线，压在叶子之上，
-     按住拖动全程恒定不变，两侧不加阴影渐变，
-     上下收在书页墨线之内。线宽取整数像素、纯色
-     不透明、位置由 JS 对齐到整数像素（--seam-x），
-     不用半透明和亚像素定位——那会在缩放下晕成
-     两侧的灰色阴影带 */
+  /* 书缝：正中只留一道 1px 纯色细线，在叶子下方
+     （叶子 z-index:20）、静止页之上：静止时细线
+     正常显示，翻页时翻动的纸张盖过书缝；两侧不加
+     阴影渐变，上下收在书页墨线之内。线宽取整数
+     像素、纯色不透明、位置由 JS 对齐到整数像素
+     （--seam-x），不用半透明和亚像素定位——那会在
+     缩放下晕成两侧的灰色阴影带 */
   #overview .faces-stage.spread .book-gutter-pc{display:block;
-    position:absolute;z-index:30;left:var(--seam-x,50%);
+    position:absolute;z-index:5;left:var(--seam-x,50%);
     top:3px;bottom:3px;width:1px;transform:none;
     border:0;outline:0;pointer-events:none;
     opacity:1;box-shadow:none;filter:none;transition:none;
@@ -6425,9 +6426,9 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       var html = faces.map(function (f) {
         return faceHTML(f.kind, f.i, "hw-page hw-" + f.side);
       }).join("");
-      /* PC 双页书缝细线：压在叶子之上，静止与按住拖动
-         全程都是同一道线，不被叶子盖住、没有阴影变化；
-         位置对齐整数像素，1px 纯色线不晕成灰带 */
+      /* PC 双页书缝细线：在叶子下方、静止页之上，静止时
+         正常显示，翻页时翻动的纸张盖过书缝；没有阴影
+         变化，位置对齐整数像素，1px 纯色线不晕成灰带 */
       if (spread) {
         stageEl.style.setProperty("--seam-x",
           Math.round(stageEl.clientWidth / 2) + "px");
