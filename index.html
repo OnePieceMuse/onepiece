@@ -6729,9 +6729,10 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
     }
 
     /* ===== 翻页计划：往前 / 往回 / 回目录 / 最后一章弹回 ===== */
-    function fwdPlan(j, corner) {
+    function fwdPlan(j, corner, dur) {
       if (spread) return {
         dir: "fwd", side: "r", corner: corner, canComplete: true,
+        dur: dur,
         frontKind: mode === "toc" ? "toc" : "chapter",
         frontI: active,
         showBlank: true,
@@ -6740,6 +6741,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       };
       return {
         dir: "fwd", side: "full", corner: corner, canComplete: true,
+        dur: dur,
         frontKind: mode === "toc" ? "toc" : "chapter",
         frontI: active,
         under: [{ kind: "chapter", i: j, side: "full" }],
@@ -6806,8 +6808,12 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
     function select(i) {
       i = Math.max(0, Math.min(cards.length - 1, i));
       if (flipping || (mode === "page" && i === active)) return;
+      /* 点目录跳转到机构与回目录一样放慢：三端统一
+         约 1150ms 丝滑平和翻过去（共用 smootherstep
+         缓动）；方向键翻章、拖动翻页时长不变 */
       if (mode === "toc" || i > active)
-        startFlip(fwdPlan(i, "br"), true);
+        startFlip(fwdPlan(i, "br", mode === "toc" ? 1150 : undefined),
+          true);
       else
         startFlip(backPlan(i, "bl"), true);
     }
