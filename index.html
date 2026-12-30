@@ -3847,15 +3847,16 @@ button,input,select,textarea{font-size:16px}
   #chronicle .all-cap-filter.wt-only .all-wt-chip{min-height:50px}
 }
 
-/* ===== PC 端（>1240px）总览漫画墙：世界资本领袖榜风 =====
-   借鉴参考图排行榜排版：深红黑底 + 金色描边的大面板，
-   左侧挪威主权基金冠军大卡通栏（RANK 01 金徽章、
-   金色大字金额、冠军丝带），右侧十四家按排名排横卡，
-   每行张数递增、卡高递减（2 大 / 3 中 / 4 小 / 5 最小）；
-   每张左上斜切排名徽章（02 银、03 铜、其余深红）、
-   左下名字、右下红色斜切金额牌。图片、排名、名称、
-   金额、点击进编年史不变；≤1240px 平板与手机书本不动，
-   底部收益率排行与横向对比不动。 */
+/* ===== PC 端（>1240px）总览漫画墙：世界资本领袖榜排版 =====
+   排版借鉴参考图排行榜：左侧挪威主权基金冠军大卡通栏
+   （RANK 01 徽章、大字金额、冠军丝带），右侧十四家按
+   排名排横卡，每行张数递增、卡高递减（2 大 / 3 中 /
+   4 小 / 5 最小）；每张左上斜切排名徽章、左下名字、
+   右下金额。配色用回原来的红黄漫画风：明亮红底 +
+   黄点阵 + 黄虚线框、白边卡片、黄色名字贴纸、深红
+   金额胶囊（Li 2026-12-30：深红黑底金描边太暗，撤掉）。
+   图片、排名、名称、金额、点击进编年史不变；
+   ≤1240px 平板与手机书本不动，底部排行与对比不动。 */
 @media(min-width:1241px){
   #overview .faces{
     position:relative;display:grid;
@@ -3863,68 +3864,68 @@ button,input,select,textarea{font-size:16px}
     grid-template-rows:196px 162px 142px 122px;
     gap:14px;max-width:1420px;height:auto;
     margin:36px auto 24px;padding:58px 22px 22px;
-    border:2px solid rgba(255,190,60,.55);border-radius:18px;
-    background:
-      radial-gradient(900px 480px at 18% 0%,rgba(230,0,18,.34),transparent 60%),
-      radial-gradient(700px 420px at 88% 100%,rgba(255,160,0,.12),transparent 60%),
-      linear-gradient(160deg,#2b0407 0%,#17030a 55%,#0d0205 100%);
-    box-shadow:0 30px 60px rgba(60,0,4,.55),inset 0 0 0 1px rgba(0,0,0,.6);
+    border:3px dashed rgba(255,207,0,.55);border-radius:28px;
+    background-color:var(--red);
+    background-image:
+      radial-gradient(rgba(255,207,0,.17) 1.6px,transparent 1.7px),
+      radial-gradient(900px 480px at 18% 0%,rgba(255,207,0,.20),transparent 60%),
+      linear-gradient(160deg,#f51a2c 0%,#e60012 55%,#cf000f 100%);
+    background-size:24px 24px,100% 100%,100% 100%;
+    box-shadow:0 24px 48px rgba(90,0,6,.45);
     transform:none}
   /* 面板题头：右上领袖榜标题，冠军上方留空 */
   #overview .faces::before{content:"世界资本领袖榜";
     position:absolute;top:12px;right:24px;pointer-events:none;
     font-size:30px;font-weight:900;letter-spacing:.14em;line-height:1.2;
-    color:#ffd76a;text-shadow:0 2px 0 rgba(90,0,6,.9),0 0 22px rgba(255,170,0,.35)}
+    color:var(--yellow);transform:rotate(-1deg);
+    text-shadow:.05em .05em 0 rgba(90,0,6,.55)}
   #overview .faces::after{content:"GLOBAL CAPITAL LEADERBOARD · TOP CONTENDERS";
     position:absolute;top:20px;left:24px;pointer-events:none;
     font-family:"Fredoka","ZCOOL KuaiLe",sans-serif;font-weight:800;
-    font-size:16px;letter-spacing:.22em;color:rgba(255,215,106,.75)}
-  /* 通用卡：金描边、深红黑底，悬停浮起发金光 */
+    font-size:16px;letter-spacing:.22em;color:rgba(255,255,255,.92);
+    text-shadow:0 1px 8px rgba(120,0,8,.65)}
+  /* 通用卡：白边漫画格，悬停浮起、白边变黄边 */
   #overview .faces a:nth-child(n){
     flex:none;grid-column:auto;grid-row:auto;aspect-ratio:auto;
-    margin:0;border:2px solid rgba(255,190,60,.5);border-radius:8px;
-    background:#1a0505;box-shadow:0 14px 28px rgba(0,0,0,.55);
+    margin:0;border:3px solid #fff;border-radius:16px 6px 16px 6px;
+    background:var(--red-deep);box-shadow:0 14px 28px rgba(80,0,5,.45);
     transform:none;z-index:auto;
     transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
   #overview .faces a:nth-child(n):hover,
   #overview .faces a:nth-child(n):focus-visible{
-    transform:translateY(-5px);z-index:6;border-color:#ffcf00;
-    box-shadow:0 22px 40px rgba(0,0,0,.6),0 0 0 1px rgba(255,207,0,.5),
-      0 0 26px rgba(255,170,0,.35)}
+    transform:translateY(-5px);z-index:6;border-color:var(--yellow);
+    box-shadow:0 22px 40px rgba(80,0,5,.55)}
   #overview .faces a:nth-child(n):hover img,
   #overview .faces a:nth-child(n):focus-visible img{transform:scale(1.05)}
   /* 底部压暗渐变，托住名字与金额牌 */
   #overview .faces a:nth-child(n)::after{
-    background:linear-gradient(180deg,transparent 42%,rgba(20,0,3,.55) 72%,rgba(12,0,2,.92) 100%)}
+    background:linear-gradient(180deg,rgba(90,0,6,.20) 0%,transparent 30%,transparent 58%,rgba(70,0,5,.55) 100%)}
   /* 斜切排名徽章：左上压卡角 */
   #overview .faces a:nth-child(n)::before{
     top:0;left:0;padding:5px 20px 6px 14px;
     font-size:24px;font-weight:900;letter-spacing:.04em;
-    color:#fff;-webkit-text-fill-color:#fff;-webkit-text-stroke:0;
-    background:linear-gradient(120deg,#8f000c,#5c0008);
+    color:#7a0008;-webkit-text-fill-color:#7a0008;-webkit-text-stroke:0;
+    background:var(--yellow);
     clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);
-    transform:none;text-shadow:0 1px 2px rgba(0,0,0,.6);
+    transform:none;text-shadow:none;
     box-shadow:none}
-  #overview .faces a:nth-child(2)::before{
-    background:linear-gradient(120deg,#f4f6f8,#9aa3ad 70%,#6e7780);color:#23272c;
-    -webkit-text-fill-color:#23272c;text-shadow:none}
-  #overview .faces a:nth-child(3)::before{
-    background:linear-gradient(120deg,#f0b27a,#b06a2c 70%,#7c4517);color:#2b1503;
-    -webkit-text-fill-color:#2b1503;text-shadow:none}
-  /* 名字：左下白字粗体，不再是黄贴纸 */
+  /* 名字：左下歪贴的黄色贴纸（原来的样子） */
   #overview .faces a:nth-child(n) .face-name{
-    left:14px;bottom:12px;background:none;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.85);
-    padding:0;border-radius:0;box-shadow:none;
-    font-size:19px;font-weight:900;letter-spacing:.04em;transform:none}
+    left:12px;bottom:12px;background:var(--yellow);color:#7a0008;text-shadow:none;
+    padding:3px 11px 4px;border-radius:4px 12px 4px 12px;
+    box-shadow:0 5px 12px rgba(80,0,5,.45);
+    font-size:19px;font-weight:900;letter-spacing:.04em;
+    transform:rotate(-2.5deg);transform-origin:left bottom;
+    transition:transform .22s ease}
+  #overview .faces a:nth-child(even) .face-name{transform:rotate(2deg)}
   #overview .faces a:nth-child(n):hover .face-name,
-  #overview .faces a:nth-child(n):focus-visible .face-name{transform:none}
-  /* 金额牌：右下红色斜切牌，金字 */
+  #overview .faces a:nth-child(n):focus-visible .face-name{transform:rotate(0deg) scale(1.06)}
+  /* 金额：右下深红小胶囊、黄字（原来的样子） */
   #overview .faces a:nth-child(n) .face-val{
-    left:auto;right:0;bottom:10px;
-    background:linear-gradient(120deg,#c4000f,#7a0008);
-    color:#ffd76a;text-shadow:0 1px 2px rgba(0,0,0,.7);
-    padding:4px 18px 5px 22px;border-radius:0;
-    clip-path:polygon(14px 0,100% 0,100% 100%,0 100%);
+    left:auto;right:12px;bottom:11px;
+    background:rgba(80,0,5,.78);
+    color:var(--yellow);text-shadow:none;
+    padding:3px 13px;border-radius:999px;clip-path:none;
     font-family:"Fredoka","ZCOOL KuaiLe",sans-serif;font-weight:900;
     font-size:19px;letter-spacing:.02em;white-space:nowrap}
   /* 版面：冠军通栏占左 10 列，右侧 20 列四行递进 */
@@ -3945,42 +3946,49 @@ button,input,select,textarea{font-size:16px}
   #overview .faces a:nth-child(15){grid-column:27/span 4;grid-row:4}
   /* 后两行卡窄，名字与金额收一号防挤 */
   #overview .faces a:nth-child(n+7) .face-name{font-size:17px;left:11px}
-  #overview .faces a:nth-child(n+7) .face-val{font-size:17px;padding:3px 13px 4px 18px}
+  #overview .faces a:nth-child(n+7) .face-val{font-size:17px;padding:2px 11px}
   #overview .faces a:nth-child(n+11) .face-name{font-size:16px;bottom:34px}
   #overview .faces a:nth-child(n+11) .face-val{font-size:16px;bottom:8px}
   /* ===== 冠军大卡：挪威主权基金 ===== */
   #overview .faces a:nth-child(1){
-    border:3px solid #e8b93c;border-radius:12px;
-    box-shadow:0 24px 48px rgba(0,0,0,.65),0 0 34px rgba(255,170,0,.28),
-      inset 0 0 0 1px rgba(0,0,0,.7)}
+    border:4px solid #fff;border-radius:22px 8px 22px 8px;
+    box-shadow:0 22px 44px rgba(80,0,5,.55)}
   #overview .faces a:nth-child(1)::after{
-    background:linear-gradient(180deg,rgba(60,0,4,.25) 0%,transparent 34%,
-      transparent 52%,rgba(40,0,3,.78) 78%,rgba(24,0,2,.96) 100%)}
+    background:linear-gradient(180deg,rgba(90,0,6,.20) 0%,transparent 30%,
+      transparent 50%,rgba(90,0,6,.72) 80%,rgba(70,0,5,.92) 100%)}
   #overview .faces a:nth-child(1)::before{content:"RANK 01";
     top:16px;left:18px;padding:7px 24px 8px 16px;font-size:30px;
-    color:#2b1503;-webkit-text-fill-color:#2b1503;text-shadow:none;
-    background:linear-gradient(120deg,#ffe98a,#e8b93c 55%,#b8860b);
+    color:#7a0008;-webkit-text-fill-color:#7a0008;text-shadow:none;
+    background:var(--yellow);
     clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+  /* 冠军名字：一张居中的大黄贴纸 */
   #overview .faces a:nth-child(1) .face-name{
-    left:0;right:0;bottom:176px;text-align:center;
-    font-size:44px;letter-spacing:.08em;color:#fff;
-    text-shadow:0 3px 0 rgba(90,0,6,.9),0 6px 18px rgba(0,0,0,.8)}
+    left:50%;right:auto;bottom:176px;width:fit-content;max-width:92%;
+    text-align:center;white-space:nowrap;
+    background:var(--yellow);color:#7a0008;
+    padding:6px 18px 8px;border-radius:6px 16px 6px 16px;
+    box-shadow:0 8px 18px rgba(80,0,5,.5);
+    font-size:44px;letter-spacing:.08em;text-shadow:none;
+    transform:translateX(-50%) rotate(-1.5deg);transform-origin:center}
+  #overview .faces a:nth-child(1):hover .face-name,
+  #overview .faces a:nth-child(1):focus-visible .face-name{
+    transform:translateX(-50%) rotate(0deg) scale(1.03)}
   #overview .faces a:nth-child(1) .face-name::before{
     content:"NORWAY SOVEREIGN WEALTH FUND";display:block;
     font-family:"Fredoka","ZCOOL KuaiLe",sans-serif;font-weight:800;
-    font-size:16px;letter-spacing:.3em;color:#ffd76a;margin-bottom:6px;
-    text-shadow:0 1px 4px rgba(0,0,0,.9)}
-  /* 金色大字金额 + 冠军丝带 */
+    font-size:16px;letter-spacing:.08em;white-space:nowrap;color:#b8000e;margin-bottom:6px;
+    text-shadow:none}
+  /* 黄色大字金额 + 黄色冠军丝带 */
   #overview .faces a:nth-child(1) .face-val{
     left:0;right:0;bottom:34px;text-align:center;
-    background:none;clip-path:none;padding:0;
-    font-size:56px;line-height:1.1;color:#ffd76a;
-    text-shadow:0 3px 0 rgba(122,0,8,.95),0 0 26px rgba(255,170,0,.45)}
+    background:none;clip-path:none;padding:0;border-radius:0;
+    font-size:56px;line-height:1.1;color:var(--yellow);
+    text-shadow:0 3px 0 rgba(122,0,8,.95)}
   #overview .faces a:nth-child(1) .face-val::after{
     content:"★ CHAMPION ★";display:block;width:fit-content;
     margin:12px auto 0;padding:5px 34px;
-    font-size:17px;letter-spacing:.34em;color:#2b1503;text-shadow:none;
-    background:linear-gradient(90deg,#b8860b,#ffe98a 30%,#e8b93c 70%,#b8860b);
+    font-size:17px;letter-spacing:.34em;color:#7a0008;text-shadow:none;
+    background:var(--yellow);
     clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,16px 100%)}
   /* 取景：人物在画面右侧，横卡对准脸 */
   #overview .faces a:nth-child(1) img{object-position:50% 30%}
