@@ -4123,9 +4123,10 @@ button,input,select,textarea{font-size:16px}
 /* ===== 手写卷曲翻页（撤掉 turn.js / jQuery）=====
    布局不变：PC（>1240px）双页摊开左空白右目录/机构，
    手机平板（≤1240px）单页。静止页由手写引擎摆位，
-   翻动的那一页是叶子：正面按折痕裁剪、纸背绕折痕
-   镜像翻折，折痕阴影与落影画在 SVG 层上；纸背三端
-   都是纯空白纸面，没有透印、没有文字。 */
+   翻动的那一页是叶子：正面按折痕裁剪、另一面绕
+   折痕镜像翻折，折痕阴影与落影画在 SVG 层上。
+   一张纸一面内容一面空白：往前翻露出纯空白纸背，
+   往回翻翻回来的那面是内容面。 */
 #overview .faces-stage .hw-page{position:absolute;top:0;height:100%}
 #overview .faces-stage.spread .hw-page{width:50%}
 #overview .faces-stage .hw-l{left:0}
@@ -4150,9 +4151,13 @@ button,input,select,textarea{font-size:16px}
   z-index:2;transform-origin:0 0;pointer-events:none;
   will-change:clip-path,transform}
 #overview .hw-leaf-face{position:relative;width:100%;height:100%}
-/* 纸背：纯空白纸面，没有透印、没有文字，只留轻微
-   纸面明暗，折痕阴影由 SVG 层另画。单页圆角按正面
+/* 往回翻时翻回来的那面是内容面：内容预先水平镜像，
+   和折痕的镜像叠加后正好是正常朝向，落页时与静止
+   页一模一样，翻动中文字也不反。往前翻的纸背是
+   纯空白纸面，没有透印、没有文字，只留轻微纸面
+   明暗，折痕阴影由 SVG 层另画。单页圆角按正面
    镜像给，翻过去四角才和正面一模一样 */
+#overview .hw-back-content{transform:scaleX(-1)}
 #overview .hw-back-paper{position:relative;width:100%;height:100%;
   overflow:hidden;border:3px solid var(--ink2);
   border-radius:7px 18px 9px 20px;
@@ -6156,9 +6161,11 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
      翻页动画是手写的折页几何（不用 turn.js / jQuery）：
      拖动页角时按手指位置算折痕线，正面按折痕裁剪、
      纸背绕折痕镜像翻折，折痕两侧渐变阴影、翻起的纸
-     在底页上落软影；纸背三端都是纯空白纸面，当前页
-     的另一面没有透印、没有文字，落页后才换上静止页
-     内容。松手平滑翻过去、没拖够弹回原页，鼠标悬停
+     在底页上落软影。一张纸一面内容一面空白：目录页
+     与机构页正面是内容、背面纯空白，往前翻过去左页
+     露空白背面、右页下一章；往回翻时翻回来的那面
+     恢复内容，随纸一起过来。松手平滑翻过去、没拖够
+     弹回原页，鼠标悬停
      页角先掀起一角。
      只有点「进入编年史」按钮才进编年史；拖动翻页后
      紧跟的那次 click 吞掉，免得误触按钮。 */
@@ -6232,9 +6239,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
     }
     function innerHTML(kind, i) {
       if (kind === "toc") return tocHTML();
-      if (kind === "blank")
-        return '<span class="leaf-blank" aria-hidden="true">✦</span>';
-      if (kind === "empty") return "";   /* 左空白页：无文字 */
+      if (kind === "blank" || kind === "empty") return "";
       return pageHTML(i);
     }
     function faceHTML(kind, i, cls) {
@@ -6275,11 +6280,15 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       if (mode === "toc") return [{ kind: "toc", i: 0, side: "full" }];
       return [{ kind: "chapter", i: active, side: "full" }];
     }
-    /* 纸背：三端都是纯空白纸面——翻起那页的另一面
-       没有透印、没有文字，只按落页那侧给书脊/外侧的
-       边框与圆角（r 从右页往左翻、l 从左页往右翻、
-       full 单页） */
+    /* 一张纸一面内容一面空白：往前翻，翻起那页露出
+       的另一面是纯空白纸背（没有透印、没有文字，只
+       按落页那侧给书脊/外侧的边框与圆角）；往回翻，
+       翻回来的那面是内容面（目录或上一章），随纸一
+       起过来、落页即是静止页，不再落页后才换内容 */
     function backHTML(plan) {
+      if (plan.backKind)
+        return faceHTML(plan.backKind, plan.backI,
+          "hw-leaf-face hw-back-content");
       return '<div class="hw-back-paper hw-back-' + plan.side +
         '" aria-hidden="true"></div>';
     }
@@ -6545,10 +6554,14 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         done: function () { mode = "page"; active = j; }
       };
     }
+    /* 往回翻：左页露着的是上一张纸的空白背面，把它
+       翻回来，另一面就是上一章（或目录）的内容面；
+       单页同理，翻回来的那面带内容过来 */
     function backPlan(j, corner) {
       if (spread) return {
         dir: "back", side: "l", corner: corner, canComplete: true,
         frontKind: "empty", frontI: 0,
+        backKind: "chapter", backI: j,
         showBlank: true,
         under: [{ kind: "chapter", i: active, side: "r" }],
         done: function () { mode = "page"; active = j; }
@@ -6556,6 +6569,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       return {
         dir: "back", side: "full", corner: corner, canComplete: true,
         frontKind: "chapter", frontI: active,
+        backKind: "chapter", backI: j,
         under: [{ kind: "chapter", i: j, side: "full" }],
         done: function () { mode = "page"; active = j; }
       };
@@ -6564,6 +6578,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       if (spread) return {
         dir: "back", side: "l", corner: corner, canComplete: true,
         frontKind: "empty", frontI: 0,
+        backKind: "toc", backI: 0,
         showBlank: true,
         under: [{ kind: "chapter", i: active, side: "r" }],
         done: function () { mode = "toc"; active = 0; }
@@ -6571,6 +6586,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       return {
         dir: "back", side: "full", corner: corner, canComplete: true,
         frontKind: "chapter", frontI: active,
+        backKind: "toc", backI: 0,
         under: [{ kind: "toc", i: 0, side: "full" }],
         done: function () { mode = "toc"; active = 0; }
       };
