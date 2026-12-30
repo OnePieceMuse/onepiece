@@ -4215,10 +4215,11 @@ button,input,select,textarea{font-size:16px}
   box-shadow:none}
 /* ===== PC 双页：只留书缝细线，不加阴影 =====
    Li 2026-12-30：中间只留一道书缝细线，两侧不要
-   阴影渐变，翻页也不要加特效、阴影。翻页时翻动
-   的纸张应该盖过书缝：书缝线在叶子（z-index:20）
-   下方，纸翻过中线时把书缝盖住，像真书一样；静止
-   时书缝细线正常显示在静止页之上。两侧不投渐变。
+   阴影渐变，翻页也不要加特效、阴影。按住/小幅拖动
+   时书缝保持可见：书缝线在叶子（z-index:20）上方，
+   JS 按翻过去的纸背真正盖住中线的区段把那一段书缝
+   收起（两段线上下让开），纸没盖到的地方细线照常
+   显示；松手落页后整条书缝恢复。两侧不投渐变。
    左右页、叶子正反面、空白页
    靠近书缝处一律同一张点阵纸、完全不透明，无
    box-shadow、无 filter、无明暗渐变。只管 PC
@@ -4269,15 +4270,16 @@ button,input,select,textarea{font-size:16px}
     background:
       radial-gradient(circle,rgba(32,32,42,.14) 1.1px,transparent 1.25px) 0 0/18px 18px,
       var(--paper)}
-  /* 书缝：正中只留一道 1px 纯色细线，在叶子下方
-     （叶子 z-index:20）、静止页之上：静止时细线
-     正常显示，翻页时翻动的纸张盖过书缝；两侧不加
-     阴影渐变，上下收在书页墨线之内。线宽取整数
-     像素、纯色不透明、位置由 JS 对齐到整数像素
-     （--seam-x），不用半透明和亚像素定位——那会在
-     缩放下晕成两侧的灰色阴影带 */
+  /* 书缝：正中只留一道 1px 纯色细线，在叶子上方
+     （叶子 z-index:20）：按住/小幅拖动时细线不消失，
+     翻页时 JS 只收起被纸背真正盖住中线的那一段
+     （上下两段线，见 syncSeam），其余照常显示，落页
+     后整条恢复；两侧不加阴影渐变，上下收在书页墨线
+     之内。线宽取整数像素、纯色不透明、位置由 JS
+     对齐到整数像素（--seam-x），不用半透明和亚像素
+     定位——那会在缩放下晕成两侧的灰色阴影带 */
   #overview .faces-stage.spread .book-gutter-pc{display:block;
-    position:absolute;z-index:5;left:var(--seam-x,50%);
+    position:absolute;z-index:21;left:var(--seam-x,50%);
     top:3px;bottom:3px;width:1px;transform:none;
     border:0;outline:0;pointer-events:none;
     opacity:1;box-shadow:none;filter:none;transition:none;
@@ -6426,13 +6428,15 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       var html = faces.map(function (f) {
         return faceHTML(f.kind, f.i, "hw-page hw-" + f.side);
       }).join("");
-      /* PC 双页书缝细线：在叶子下方、静止页之上，静止时
-         正常显示，翻页时翻动的纸张盖过书缝；没有阴影
-         变化，位置对齐整数像素，1px 纯色线不晕成灰带 */
+      /* PC 双页书缝细线：在叶子上方，静止与按住/小幅
+         拖动时正常显示；翻页时 JS 按纸背盖住中线的
+         区段收起对应的一段（上下两段），没有阴影变化，
+         位置对齐整数像素，1px 纯色线不晕成灰带 */
       if (spread) {
         stageEl.style.setProperty("--seam-x",
           Math.round(stageEl.clientWidth / 2) + "px");
-        html += '<span class="book-gutter-pc" aria-hidden="true"></span>';
+        html += '<span class="book-gutter-pc" aria-hidden="true"></span>' +
+          '<span class="book-gutter-pc" aria-hidden="true"></span>';
       }
       html += '<span class="corner-peel peel-l" aria-hidden="true"></span>' +
         '<span class="corner-peel peel-r" aria-hidden="true"></span>';
@@ -6514,6 +6518,25 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
       });
       return best;
     }
+    /* 书缝两段线：covered 是纸背盖住中线的 y 区段
+       （舞台坐标），那一段收起、上下照常显示；covered
+       为空则整条书缝显示。纯色细线，无阴影无灰晕 */
+    function syncSeam(f, covered) {
+      if (!f.seamEls || !f.seamEls.length) return;
+      var top = 3, bot = f.h - 3;
+      var segs = covered
+        ? [[top, Math.min(bot, covered[0])],
+           [Math.max(top, covered[1]), bot]]
+        : [[top, bot], [0, 0]];
+      Array.prototype.forEach.call(f.seamEls, function (el, i) {
+        var s = segs[i], len = s[1] - s[0];
+        if (len <= 0.5) { el.style.display = "none"; return; }
+        el.style.display = "block";
+        el.style.top = s[0].toFixed(1) + "px";
+        el.style.height = len.toFixed(1) + "px";
+        el.style.bottom = "auto";
+      });
+    }
     /* 把叶子页角摆到 P（叶子本地坐标），更新裁剪与纸背
        镜像，不加任何阴影。P 先钳制，拖动与自动翻页
        动画都走这里，谁都撕不开这一页 */
@@ -6528,6 +6551,7 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         f.frontEl.style.clipPath = "none";
         f.backEl.style.clipPath = "polygon(0 0,0 0,0 0)";
         f.progress = 0;
+        syncSeam(f, null);
         return;
       }
       var nx = dx / dist, ny = dy / dist;
@@ -6544,6 +6568,26 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         "matrix(" + a.toFixed(4) + "," + b.toFixed(4) + "," +
         b.toFixed(4) + "," + d.toFixed(4) + "," +
         e.toFixed(1) + "," + g.toFixed(1) + ")";
+      /* 纸背镜像后与中线（书缝 x）的交段：只有纸真正
+         翻过中线、盖住书缝位置的那一段才收起书缝；
+         按住/小幅拖动时纸背还没到中线，书缝整条可见。
+         正面那半页的书脊边正压在书缝上，不算盖住 */
+      var pts = folded.map(function (p) {
+        return [a * p[0] + b * p[1] + e + f.x0,
+                b * p[0] + d * p[1] + g];
+      });
+      var ys = [];
+      for (var k2 = 0; k2 < pts.length; k2++) {
+        var p0 = pts[k2], p1 = pts[(k2 + 1) % pts.length];
+        if (Math.abs(p0[0] - f.seamX) < 0.01) ys.push(p0[1]);
+        if ((p0[0] - f.seamX) * (p1[0] - f.seamX) < 0) {
+          var tt = (f.seamX - p0[0]) / (p1[0] - p0[0]);
+          ys.push(p0[1] + (p1[1] - p0[1]) * tt);
+        }
+      }
+      syncSeam(f, ys.length
+        ? [Math.min.apply(null, ys) - 1, Math.max.apply(null, ys) + 1]
+        : null);
       f.progress = Math.max(0, Math.min(1,
         (f.dir === "fwd" ? f.cx - px : px - f.cx) / (2 * w)));
     }
@@ -6640,6 +6684,8 @@ window.__FIRM_norway={"cfg":{"notes":{"2024年1月至6月":"两年的起点：�
         plan: plan, dir: plan.dir, top: top,
         x0: x0, w: w, h: H, cx: cx, cy: cy,
         px: cx, py: cy, progress: 0,
+        seamX: Math.round(W / 2),
+        seamEls: bookEl.querySelectorAll(".book-gutter-pc"),
         frontEl: bookEl.querySelector(".hw-leaf-front"),
         backEl: bookEl.querySelector(".hw-leaf-back")
       };
