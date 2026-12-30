@@ -266,6 +266,7 @@ body{font-family:"ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif;font-
 #overview .crow:first-of-type .cv{border-left-color:rgba(26,26,26,.65);transform:rotate(-2deg)}
 @media(max-width:760px){
   #overview .r-title{margin-top:50px;padding:9px 58px 11px 20px}
+  #overview .c-title{padding:9px 20px 11px}
   #overview .r-sub{margin-bottom:30px;padding:0 6px}
   #overview .rboard{padding:28px 12px 48px;transform:rotate(-.2deg);box-shadow:6px 8px 0 rgba(26,26,26,.88)}
   #overview .rboard::before{width:46px;height:46px;top:-16px;right:14px;font-size:22px}
@@ -314,35 +315,18 @@ body{font-family:"ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif;font-
   #overview .crow .cbar{height:11px}
   #overview .crow .cv{font-size:16px;min-width:76px;padding-left:9px}
 }
-/* ===== 底部两榜平静配色：统一米纸底 + 单一红色条 =====
-   收益率排行与前五大集中度共用：去掉多色卡底、斜纹条、条码/印章与倾斜，
-   文字一律墨色，条形一律纯红，方便逐行阅读 */
-#overview .r-title{transform:none;background:#fffdf6;background-image:none;
+/* ===== 前五大集中度平静配色：统一白底 + 单一红色条 =====
+   只简化集中度这一块：去掉多色卡底、斜纹条、条码/印章与倾斜，
+   文字一律墨色，条形一律纯红，方便逐行阅读。
+   上方收益率排行保持原配色，不在此覆盖 */
+#overview .c-title{transform:none;background:#fffdf6;background-image:none;
   padding:12px 30px 14px;box-shadow:4px 5px 0 rgba(26,26,26,.85)}
-#overview .r-title::before,#overview .r-title::after{display:none}
-#overview .r-sub{transform:none;margin-bottom:24px}
-#overview .r-sub::after{display:none}
-#overview .rboard,#overview .compare-grid>div{transform:none;background:#fffdf6;background-image:none;
+#overview .c-title::before,#overview .c-title::after{display:none}
+#overview .c-sub{transform:none;margin-bottom:24px}
+#overview .c-sub::after{display:none}
+#overview .compare-grid>div{transform:none;background:#fffdf6;background-image:none;
   border-width:3px;box-shadow:6px 8px 0 rgba(26,26,26,.85);padding-bottom:26px}
-#overview .rboard::before,#overview .rboard::after,
 #overview .compare-grid>div::before,#overview .compare-grid>div::after{display:none}
-/* 收益率排行：柱/条统一纯红，数值墨色 */
-#overview .rcol .rbar,#overview .rcol.top1 .rbar,#overview .rcol.top2 .rbar,#overview .rcol.top3 .rbar{
-  width:36px;background:#e60012;border:1.5px solid rgba(26,26,26,.35);border-bottom:0;box-shadow:none}
-#overview .rhbar,#overview .rhrow.top1 .rhbar,#overview .rhrow.top2 .rhbar,#overview .rhrow.top3 .rhbar{
-  height:18px;background:#e60012;border:1.5px solid rgba(26,26,26,.35);box-shadow:none}
-#overview .rcol .rval,#overview .rcol.top1 .rval,
-#overview .rhval,#overview .rhrow.top1 .rhval{color:var(--ink);font-size:16px}
-#overview .rcol .rrk img,#overview .rcol:nth-child(2) .rrk img,#overview .rcol:nth-child(3) .rrk img,
-#overview .rhrk img,#overview .rhrow.top2 .rhrk img,#overview .rhrow.top3 .rhrk img{transform:none;filter:none}
-#overview .rcol .rrk .no,#overview .rcol:nth-child(even) .rrk .no,
-#overview .rhrk .no,#overview .rhrow:nth-child(even) .rhrk .no{
-  background:#fff;color:var(--ink);border:2px solid #d8cfae;transform:none;box-shadow:none}
-#overview .rgrid i{border-top:1px dashed rgba(26,26,26,.18)}
-#overview .rgrid b{color:#7a7263}
-#overview .raxis{border-top:3px solid var(--ink);box-shadow:none}
-#overview .rhrow{border-bottom:1px solid #eee5cd}
-#overview .rnote{color:#4d4a42;border-top:1px solid #e7dfc9;transform:none}
 /* 前五大集中度：每行统一白底，条统一纯红，数值墨色 */
 #overview .compare h3{transform:none;background:#fff3bf;background-image:none;
   border:2px solid #e3d5a3;box-shadow:none;padding:10px 18px 12px}
@@ -4395,8 +4379,8 @@ button,input,select,textarea{font-size:16px}
     <p class="rnote">口径说明：各家统计区间与口径不同——多为旗舰基金成立以来的年化收益（费后，公开报道口径）；段永平无公开业绩，为其 H&amp;H 的 13F 披露持仓跟买回测估算；老虎环球、D1、Sparx 由公开累计收益折算年化。只作横向参考。</p>
   </div>
 
-  <h2 class="section-title r-title">十五家横向对比</h2>
-  <p class="section-sub r-sub">同一口径，横向看前五大持仓集中度</p>
+  <h2 class="section-title r-title c-title">十五家横向对比</h2>
+  <p class="section-sub r-sub c-sub">同一口径，横向看前五大持仓集中度</p>
   <div class="compare">
     <div class="compare-grid">
       <div>
