@@ -314,6 +314,49 @@ body{font-family:"ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif;font-
   #overview .crow .cbar{height:11px}
   #overview .crow .cv{font-size:16px;min-width:76px;padding-left:9px}
 }
+/* ===== 底部两榜平静配色：统一米纸底 + 单一红色条 =====
+   收益率排行与前五大集中度共用：去掉多色卡底、斜纹条、条码/印章与倾斜，
+   文字一律墨色，条形一律纯红，方便逐行阅读 */
+#overview .r-title{transform:none;background:#fffdf6;background-image:none;
+  padding:12px 30px 14px;box-shadow:4px 5px 0 rgba(26,26,26,.85)}
+#overview .r-title::before,#overview .r-title::after{display:none}
+#overview .r-sub{transform:none;margin-bottom:24px}
+#overview .r-sub::after{display:none}
+#overview .rboard,#overview .compare-grid>div{transform:none;background:#fffdf6;background-image:none;
+  border-width:3px;box-shadow:6px 8px 0 rgba(26,26,26,.85);padding-bottom:26px}
+#overview .rboard::before,#overview .rboard::after,
+#overview .compare-grid>div::before,#overview .compare-grid>div::after{display:none}
+/* 收益率排行：柱/条统一纯红，数值墨色 */
+#overview .rcol .rbar,#overview .rcol.top1 .rbar,#overview .rcol.top2 .rbar,#overview .rcol.top3 .rbar{
+  width:36px;background:#e60012;border:1.5px solid rgba(26,26,26,.35);border-bottom:0;box-shadow:none}
+#overview .rhbar,#overview .rhrow.top1 .rhbar,#overview .rhrow.top2 .rhbar,#overview .rhrow.top3 .rhbar{
+  height:18px;background:#e60012;border:1.5px solid rgba(26,26,26,.35);box-shadow:none}
+#overview .rcol .rval,#overview .rcol.top1 .rval,
+#overview .rhval,#overview .rhrow.top1 .rhval{color:var(--ink);font-size:16px}
+#overview .rcol .rrk img,#overview .rcol:nth-child(2) .rrk img,#overview .rcol:nth-child(3) .rrk img,
+#overview .rhrk img,#overview .rhrow.top2 .rhrk img,#overview .rhrow.top3 .rhrk img{transform:none;filter:none}
+#overview .rcol .rrk .no,#overview .rcol:nth-child(even) .rrk .no,
+#overview .rhrk .no,#overview .rhrow:nth-child(even) .rhrk .no{
+  background:#fff;color:var(--ink);border:2px solid #d8cfae;transform:none;box-shadow:none}
+#overview .rgrid i{border-top:1px dashed rgba(26,26,26,.18)}
+#overview .rgrid b{color:#7a7263}
+#overview .raxis{border-top:3px solid var(--ink);box-shadow:none}
+#overview .rhrow{border-bottom:1px solid #eee5cd}
+#overview .rnote{color:#4d4a42;border-top:1px solid #e7dfc9;transform:none}
+/* 前五大集中度：每行统一白底，条统一纯红，数值墨色 */
+#overview .compare h3{transform:none;background:#fff3bf;background-image:none;
+  border:2px solid #e3d5a3;box-shadow:none;padding:10px 18px 12px}
+#overview .compare h3 small{color:#5c5647}
+#overview .crow,#overview .crow:nth-of-type(even),#overview .crow:nth-of-type(3n),
+#overview .crow:nth-of-type(4n),#overview .crow:first-of-type{
+  background:#fff;transform:none;border:1.5px solid #e7dfc9;box-shadow:none;
+  margin-bottom:8px;padding-top:9px;padding-bottom:9px}
+#overview .crow::before,#overview .crow::after{display:none}
+#overview .crow .cbar{background:#f3efe3;border:1.5px solid #ddd3b4;height:14px}
+#overview .crow .cbar i,#overview .crow.alt .cbar i,#overview .crow:first-of-type .cbar i{
+  background:#e60012;border-right:0}
+#overview .crow .cv,#overview .crow:nth-of-type(even) .cv,#overview .crow:first-of-type .cv{
+  color:var(--ink);border-left:0;transform:none;min-width:64px;padding-left:2px}
 #overview .note{color:rgba(255,255,255,.85);text-align:center;font-size:16px;line-height:1.9;max-width:680px;margin:30px auto 6px;padding:0 12px}
 #overview .to-top{position:fixed;right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:40;
   width:54px;height:54px;border-radius:50%;border:3px solid #fff;cursor:pointer;background:var(--yellow);color:var(--ink);
