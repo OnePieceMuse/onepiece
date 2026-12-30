@@ -3753,6 +3753,30 @@ button,input,select,textarea{font-size:16px}
 @media(prefers-reduced-motion:reduce){
   #chronicle .all-cap-toggle,#chronicle .all-cap-chev svg{transition:none}
 }
+
+/* ===== 手机端弹出框底部贴满屏幕底边（只限 ≤600px） =====
+   全部持仓/新进退出/季度选择三框此前 fixed inset:0，但在
+   iPhone Safari 里 fixed 底边停在底部工具栏上方，半透明
+   工具栏下面就露出编年史的红底，列表最后一行下方再叠
+   列表与说明的底部留白，看着像一条白色间隙没贴满。
+   改法：三框底边向下延伸 180px 盖过工具栏与安全区，
+   背景一直铺到屏幕物理底边；底部内边距同步加回 180px
+   补偿，内容区高度与列表位置和原来一模一样，最后一行
+   仍停在安全区上方不被工具栏/主页指示条压住。列表末尾
+   的多余留白（列表 18px + 说明 34px）收小，滚到底时
+   最后一行下方只剩一小口呼吸。PC 与平板不动。 */
+@media(max-width:600px){
+  #chronicle .all-panel,#chronicle .ch-panel{
+    bottom:-180px;
+    padding-bottom:calc(192px + env(safe-area-inset-bottom,0px))}
+  #chronicle .overlay{
+    bottom:-180px;
+    padding-bottom:calc(208px + env(safe-area-inset-bottom,0px))}
+  #chronicle .all-grid{padding-bottom:6px}
+  #chronicle .all-grid .all-note{padding-bottom:6px}
+  #chronicle .ch-panel-body{padding-bottom:6px}
+  #chronicle .ch-sec{padding-bottom:6px}
+}
 </style>
 
 </head>
