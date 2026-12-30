@@ -4013,7 +4013,9 @@ button,input,select,textarea{font-size:16px}
 #overview .faces-stage.mode-page .toc-face{display:flex}
 #overview .faces-stage .page-face{flex:none;width:100%;height:100%}
 #overview .book-blank{display:none;position:absolute;z-index:2;
-  left:0;top:0;width:50%;height:100%;pointer-events:none;
+  /* 往右多叠 2px 到右页底下：拖动翻页时中缝哪怕有亚像素
+     缝隙，露出的也是这张空白纸，不会裂开露出封底 */
+  left:0;top:0;width:calc(50% + 2px);height:100%;pointer-events:none;
   border:3px solid var(--ink2);border-right:0;
   border-radius:18px 4px 6px 18px;
   background:
@@ -4133,10 +4135,16 @@ button,input,select,textarea{font-size:16px}
 #overview .faces-stage .hw-r{left:50%}
 #overview .faces-stage.single .hw-page{width:100%;left:0}
 #overview .faces-stage.spread.hw-show-blank .book-blank{display:block}
-#overview .hw-spine{position:absolute;z-index:4;left:50%;top:0;bottom:0;
+/* 书脊阴影全程压在翻动的叶子上面（叶子 z-index:20）：
+   以前它在叶子底下，按住拖动时叶子一盖上来，中间那道
+   装订影就断成半截、左右页像裂开两半；现在拖动全程
+   书脊影不断，左右页与书脊始终贴合。中心一道窄的
+   深芯把中缝的亚像素缝隙也盖住 */
+#overview .hw-spine{position:absolute;z-index:30;left:50%;top:0;bottom:0;
   width:26px;transform:translateX(-50%);pointer-events:none;
   background:linear-gradient(90deg,transparent,rgba(32,32,42,.16) 42%,
-    rgba(32,32,42,.28) 50%,rgba(32,32,42,.16) 58%,transparent)}
+    rgba(32,32,42,.34) 47%,rgba(32,32,42,.62) 50%,
+    rgba(32,32,42,.34) 53%,rgba(32,32,42,.16) 58%,transparent)}
 #overview .hw-blank-face{align-items:center;justify-content:center}
 /* 左空白页翻动时的正面：和静止的左空白页一模一样，
    无文字、无胶带、无星，只有同款点阵纸与书脊阴影 */
