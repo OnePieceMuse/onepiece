@@ -17,6 +17,26 @@
 
 </head>
 <body>
+<div id="stitch-loader" aria-label="加载中"><div class="sl-wrap"><div class="sl-capsule"><div class="sl-holes"></div><div class="sl-yarn"></div><div class="sl-needle"></div></div><div class="sl-pct">0%</div><div class="sl-txt">正在一针一线绣好这本书…</div></div></div>
+<style>
+#stitch-loader{position:fixed;inset:0;z-index:9999;background:#b9000a;display:flex;align-items:center;justify-content:center;transition:opacity .6s}
+#stitch-loader.done{opacity:0;pointer-events:none}
+.sl-wrap{text-align:center;width:min(86vw,520px)}
+.sl-capsule{position:relative;height:64px;border-radius:999px;background:repeating-linear-gradient(0deg,#e8dcc4 0 2px,#dfd0b2 2px 4px),repeating-linear-gradient(90deg,#e8dcc4 0 2px,#d8c8a6 2px 4px);background-blend-mode:multiply;box-shadow:inset 0 0 0 3px #cbb98f,inset 0 -8px 14px rgba(120,90,40,.35),0 14px 30px rgba(0,0,0,.35)}
+.sl-holes{position:absolute;left:26px;right:26px;top:50%;height:8px;transform:translateY(-50%);background-image:radial-gradient(circle,#5a4632 2.2px,transparent 2.6px);background-size:22px 8px;background-repeat:repeat-x}
+.sl-yarn{position:absolute;left:20px;top:50%;height:34px;width:0;transform:translateY(-50%);border-radius:999px;background:repeating-linear-gradient(115deg,#e0112b 0 7px,#a3001c 7px 11px,#ff3350 11px 14px);box-shadow:inset 0 -6px 8px rgba(0,0,0,.35),inset 0 5px 6px rgba(255,255,255,.35);transition:width .15s linear}
+.sl-needle{position:absolute;top:-34px;left:20px;width:3px;height:64px;background:linear-gradient(#eee,#999);border-radius:2px;transform:rotate(28deg);transform-origin:bottom;transition:left .15s linear}
+.sl-needle:after{content:"";position:absolute;bottom:-3px;left:-2px;width:7px;height:7px;border-radius:50%;background:#e0112b}
+.sl-pct{margin-top:22px;font-size:34px;font-weight:700;color:#fff8e6;font-family:Fredoka,sans-serif}
+.sl-txt{margin-top:6px;font-size:16px;color:#ffe9a8}
+</style>
+<script>
+(function(){var pct=0,done=false,y=document.querySelector('.sl-yarn'),n=document.querySelector('.sl-needle'),t=document.querySelector('.sl-pct'),box=document.getElementById('stitch-loader'),start=Date.now();
+function render(){var w=box.querySelector('.sl-capsule').clientWidth-40;y.style.width=(w*pct/100)+'px';n.style.left=(20+w*pct/100)+'px';t.textContent=Math.round(pct)+'%'}
+var iv=setInterval(function(){if(pct<90)pct+=Math.random()*7+2;if(pct>90&&!done)pct=90;render()},140);
+function finish(){done=true;var wait=Math.max(0,1300-(Date.now()-start));setTimeout(function(){clearInterval(iv);pct=100;render();setTimeout(function(){box.classList.add('done');setTimeout(function(){box.remove()},700)},350)},wait)}
+if(document.readyState==='complete')finish();else addEventListener('load',finish);setTimeout(finish,6000);render()})();
+</script>
 <div id="overview">
 <header class="hero">
   <div class="hero-kicker">INSTITUTIONAL HOLDINGS · ARCHIVES</div>
