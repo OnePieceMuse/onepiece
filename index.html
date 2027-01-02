@@ -20,7 +20,8 @@
 <body>
 <div id="stitch-loader" aria-label="加载中"><div class="sl-wrap"><div class="sl-capsule"><div class="sl-holes"></div><div class="sl-yarn"></div><div class="sl-needle"></div></div><div class="sl-pct">0%</div><div class="sl-txt">正在一针一线绣好这本书…</div></div></div>
 <style>
-html.loading-lock,html.loading-lock body{overflow:hidden!important;overscroll-behavior:none;touch-action:none;scrollbar-width:none!important}
+html.loading-lock,html.loading-lock body{overflow:hidden!important;overscroll-behavior:none;touch-action:none;scrollbar-width:none!important;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.loading-lock body{position:fixed!important;inset:0;width:100%}
 html.loading-lock::-webkit-scrollbar,html.loading-lock body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 #stitch-loader{position:fixed;inset:0;z-index:9999;background:#b9000a;display:flex;align-items:center;justify-content:center;transition:opacity .6s}
 #stitch-loader.done{opacity:0;pointer-events:none}
@@ -37,8 +38,8 @@ html.loading-lock::-webkit-scrollbar,html.loading-lock body::-webkit-scrollbar{d
 (function(){var pct=0,done=false,y=document.querySelector('.sl-yarn'),n=document.querySelector('.sl-needle'),t=document.querySelector('.sl-pct'),box=document.getElementById('stitch-loader'),start=Date.now();
 function block(e){e.preventDefault();e.stopPropagation()}
 function blockKeys(e){if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End',' '].indexOf(e.key)>-1)block(e)}
-addEventListener('wheel',block,{passive:false,capture:true});addEventListener('touchmove',block,{passive:false,capture:true});addEventListener('keydown',blockKeys,true);
-function unlock(){document.documentElement.classList.remove('loading-lock');removeEventListener('wheel',block,true);removeEventListener('touchmove',block,true);removeEventListener('keydown',blockKeys,true)}
+['wheel','touchstart','touchmove','pointerdown','pointermove','mousedown','mousemove','dragstart','gesturestart','gesturechange'].forEach(function(ev){addEventListener(ev,block,{passive:false,capture:true})});addEventListener('keydown',blockKeys,true);
+function unlock(){document.documentElement.classList.remove('loading-lock');['wheel','touchstart','touchmove','pointerdown','pointermove','mousedown','mousemove','dragstart','gesturestart','gesturechange'].forEach(function(ev){removeEventListener(ev,block,true)});removeEventListener('keydown',blockKeys,true)}
 function render(){var w=box.querySelector('.sl-capsule').clientWidth-40;y.style.width=(w*pct/100)+'px';n.style.left=(20+w*pct/100)+'px';t.textContent=Math.round(pct)+'%'}
 var iv=setInterval(function(){if(pct<90)pct+=Math.random()*7+2;if(pct>90&&!done)pct=90;render()},140);
 function finish(){if(done)return;done=true;var wait=Math.max(0,1300-(Date.now()-start));setTimeout(function(){clearInterval(iv);pct=100;render();setTimeout(function(){box.classList.add('done');setTimeout(function(){box.remove();unlock()},700)},350)},wait)}
