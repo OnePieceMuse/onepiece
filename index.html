@@ -13,13 +13,15 @@
 <link rel="stylesheet" href="assets/swiper.min.css">
 <!-- 巴菲特编年史背景图提前加载，点开时直接显示，不闪加载屏（数据已内嵌在本页） -->
 <link rel="prefetch" as="image" href="assets/img-723f9975d27dac81.jpg">
+<style>html.loading-lock{scrollbar-width:none!important}html.loading-lock::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>
 <link rel="stylesheet" href="assets/site-e1d37a323528.min.css">
 
 </head>
 <body>
 <div id="stitch-loader" aria-label="加载中"><div class="sl-wrap"><div class="sl-capsule"><div class="sl-holes"></div><div class="sl-yarn"></div><div class="sl-needle"></div></div><div class="sl-pct">0%</div><div class="sl-txt">正在一针一线绣好这本书…</div></div></div>
 <style>
-html.loading-lock,html.loading-lock body{overflow:hidden!important;overscroll-behavior:none;touch-action:none}
+html.loading-lock,html.loading-lock body{overflow:hidden!important;overscroll-behavior:none;touch-action:none;scrollbar-width:none!important}
+html.loading-lock::-webkit-scrollbar,html.loading-lock body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 #stitch-loader{position:fixed;inset:0;z-index:9999;background:#b9000a;display:flex;align-items:center;justify-content:center;transition:opacity .6s}
 #stitch-loader.done{opacity:0;pointer-events:none}
 .sl-wrap{text-align:center;width:min(86vw,520px)}
@@ -39,7 +41,7 @@ addEventListener('wheel',block,{passive:false,capture:true});addEventListener('t
 function unlock(){document.documentElement.classList.remove('loading-lock');removeEventListener('wheel',block,true);removeEventListener('touchmove',block,true);removeEventListener('keydown',blockKeys,true)}
 function render(){var w=box.querySelector('.sl-capsule').clientWidth-40;y.style.width=(w*pct/100)+'px';n.style.left=(20+w*pct/100)+'px';t.textContent=Math.round(pct)+'%'}
 var iv=setInterval(function(){if(pct<90)pct+=Math.random()*7+2;if(pct>90&&!done)pct=90;render()},140);
-function finish(){if(done)return;done=true;var wait=Math.max(0,1300-(Date.now()-start));setTimeout(function(){clearInterval(iv);pct=100;render();setTimeout(function(){box.classList.add('done');unlock();setTimeout(function(){box.remove()},700)},350)},wait)}
+function finish(){if(done)return;done=true;var wait=Math.max(0,1300-(Date.now()-start));setTimeout(function(){clearInterval(iv);pct=100;render();setTimeout(function(){box.classList.add('done');setTimeout(function(){box.remove();unlock()},700)},350)},wait)}
 if(document.readyState==='complete')finish();else addEventListener('load',finish);setTimeout(finish,6000);render()})();
 </script>
 <div id="overview">
